@@ -25,6 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
 header{display:flex;align-items:center;gap:12px;padding:14px 20px 10px;flex-wrap:nowrap}
 header .iconbtn{flex:0 0 auto}
+#dataBtn{margin-left:auto}              /* Backup and + hug the top-right corner */
 h1{font-size:26px;margin:0;letter-spacing:-.5px;flex:0 0 auto}
 nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px;flex:1 1 0;min-width:0;max-width:820px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -33,6 +34,7 @@ nav button.on{background:var(--accent);color:#fff}
 @media(max-width:780px){            /* narrow screens: tabs get their own full-width row */
   header{flex-wrap:wrap;row-gap:8px}
   h1{margin-right:auto}
+  #dataBtn{margin-left:0}
   nav{order:3;flex:1 1 100%;max-width:none}
 }
 .spacer{display:none}
@@ -101,9 +103,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .actions button{flex:1;background:var(--panel2);padding:9px;border-radius:10px;font-weight:600;font-size:14.5px}
 .actions button.p{background:var(--accent);color:#fff}
 .empty{color:var(--dim);text-align:center;padding:50px 10px}
-.fab{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));
-  background:var(--accent);color:#fff;width:62px;height:62px;border-radius:50%;font-size:34px;line-height:1;
-  box-shadow:0 8px 24px #0008;z-index:5}
+.fab{background:var(--accent);color:#fff;width:46px;height:42px;border-radius:12px;font-size:28px;line-height:1;
+  font-weight:500;flex:0 0 auto;padding:0 0 3px}
+#f-next{flex:1.7}
 /* modal */
 .scrim{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 .scrim.open{display:flex}
@@ -197,9 +199,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
   <nav id="tabs"></nav>
   <span class="spacer"></span>
   <button class="iconbtn" id="dataBtn">Backup</button>
+  <button class="fab" id="fab" aria-label="Add entry">+</button>
 </header>
 <main id="main"></main>
-<button class="fab" id="fab" aria-label="Add">+</button>
 
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -298,7 +300,7 @@ function render(){
   save();
   $('tabs').innerHTML = [['all','All'],...Object.entries(KINDS),['flow','🔗 Dependencies'],['pick','🎲 Pick']].map(([k,l])=>
     `<button class="${ui.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
-  $('fab').style.display = ui.tab==='pick' ? 'none':'block';
+  $('fab').style.display = ui.tab==='pick' ? 'none':'';
   ui.tab==='pick' ? renderPick() : ui.tab==='flow' ? renderFlow() : renderList();
 }
 
@@ -619,9 +621,41 @@ function confetti(gen){
 }
 
 /* ---------- edit sheet ---------- */
-function openSheet(id){
+// Every platform already used, de-duplicated ignoring case, most-used first (for autofill).
+function platformSuggestions(){
+  const m = new Map();
+  db.items.forEach(i=>{ const p=(i.platform||'').trim(); if(!p) return;
+    const k=p.toLowerCase(), e=m.get(k); e ? e.n++ : m.set(k,{p,n:1}); });
+  return [...m.values()].sort((a,b)=>b.n-a.n || a.p.localeCompare(b.p)).map(e=>e.p);
+}
+// Options for the Requires dropdown: just the title, adding detail only to tell duplicates apart.
+function depOptions(selfId, selected){
+  const list = db.items.filter(x=>x.id!==selfId && !wouldLoop(selfId,x.id))
+    .sort((a,b)=>a.title.localeCompare(b.title));
+  const detail = [x=>KIND1[x.kind], x=>statusLabel(x.kind,x.status), x=>x.platform||''];
+  const label = {};
+  const groups = {};
+  list.forEach(x=>(groups[x.title.toLowerCase()] = groups[x.title.toLowerCase()]||[]).push(x));
+  Object.values(groups).forEach(g=>{
+    if(g.length===1){ label[g[0].id]=g[0].title; return; }
+    // Add only details that differ within the group, one at a time, until every label is unique.
+    const varying = detail.filter(f=>new Set(g.map(x=>f(x))).size>1);
+    const uniq = l=>new Set(l.map(s=>s.toLowerCase())).size===l.length;
+    let l = g.map(x=>x.title);
+    for(let n=1;n<=varying.length && !uniq(l);n++){
+      l = g.map(x=>{ const d=varying.slice(0,n).map(f=>f(x)).filter(Boolean).join(', '); return d?`${x.title} (${d})`:x.title; });
+    }
+    g.forEach((x,i)=>label[x.id] = uniq(l) ? l[i] : `${l[i]} #${i+1}`);
+  });
+  return list.map(x=>`<option value="${x.id}" ${selected===x.id?'selected':''}>${esc(label[x.id])}</option>`).join('');
+}
+// "Show (S2)" -> "Show (S3)"; anything else -> "Title (Next)"
+function nextTitle(t){
+  return /\(S(\d+)\)/i.test(t) ? t.replace(/\(S(\d+)\)/i,m=>m.replace(/\d+/,n=>String(+n+1))) : `${t} (Next)`;
+}
+function openSheet(id, prefill){
   const isNew = !id;
-  const it = isNew ? {kind:KINDS[ui.tab]?ui.tab:'game', title:'', status:ui.status, weight:1, focused:true, platform:'', note:''}
+  const it = isNew ? {kind:KINDS[ui.tab]?ui.tab:'game', title:'', status:ui.status, weight:1, focused:true, platform:'', note:'', ...(prefill||{})}
                    : {...db.items.find(i=>i.id===id)};
   it.weight = snapWeight(it.weight);
   const sh = $('sheet');
@@ -639,16 +673,15 @@ function openSheet(id){
         `<button data-v="${v}" class="lvbtn lv${LEVELS.findIndex(l=>l[1]===v)} ${it.weight===v?'on':''}">${n}</button>`).join('')}</div>
       <div class="hint">Medium is normal. High is twice as likely as Medium and Very High is four times; Low and Very Low are half and a quarter.</div></div>
     <div class="field"><label>Requires (must be Done first)</label>
-      <select id="f-dep"><option value="">None</option>${db.items
-        .filter(x=>x.id!==id && !wouldLoop(id,x.id))
-        .sort((a,b)=>a.title.localeCompare(b.title))
-        .map(x=>`<option value="${x.id}" ${it.dep===x.id?'selected':''}>${esc(x.title)} (${KIND1[x.kind]}${x.status==='done'?', done':''})</option>`).join('')}</select>
+      <select id="f-dep"><option value="">None</option>${depOptions(id,it.dep)}</select>
       <div class="hint">This entry won't come up in random picks until the one above is marked Done.</div></div>
-    <div class="field"><label id="f-pl"></label><input type="text" id="f-plat" value="${esc(it.platform)}"></div>
+    <div class="field"><label id="f-pl"></label><input type="text" id="f-plat" value="${esc(it.platform)}" list="plat-list" autocomplete="off" autocapitalize="words">
+      <datalist id="plat-list">${platformSuggestions().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div>
     <div class="field"><label>Notes (optional)</label><input type="text" id="f-note" value="${esc(it.note)}" placeholder="e.g. season 2, ep 4"></div>
     <div class="sheetbtns">
       ${isNew?'':'<button class="del" id="f-del">Delete</button>'}
       <button id="f-cancel">Cancel</button>
+      ${isNew?'<button id="f-next">Save and Add Next</button>':''}
       <button class="save" id="f-save">Save</button>
     </div>`;
   $('scrim').classList.add('open');
@@ -666,13 +699,20 @@ function openSheet(id){
   segs('f-focus',v=>it.focused=v==='1');
   segs('f-w',v=>it.weight=+v);
   $('f-cancel').onclick=closeSheet;
-  $('f-save').onclick=()=>{
+  function commit(){
     const title=$('f-title').value.trim();
-    if(!title){ $('f-title').focus(); return; }
+    if(!title){ $('f-title').focus(); return null; }
     it.dep=$('f-dep').value||''; it.title=title; it.platform=$('f-plat').value.trim(); it.note=$('f-note').value.trim();
     if(isNew){ it.id=uid(); it.added=Date.now(); db.items.push(it); }
     else { const idx=db.items.findIndex(i=>i.id===id); db.items[idx]={...db.items[idx],...it}; }
-    closeSheet(); render();
+    return it;
+  }
+  $('f-save').onclick=()=>{ if(commit()){ closeSheet(); render(); } };
+  if(isNew) $('f-next').onclick=()=>{
+    const saved=commit(); if(!saved) return;
+    render();
+    const {id:_id, added:_added, ...rest} = saved;          // same data, new entry
+    openSheet(null, {...rest, title:nextTitle(saved.title), dep:saved.id});
   };
   if(!isNew) $('f-del').onclick=()=>{
     if(confirm(`Delete "${it.title}"?`)){ db.items=db.items.filter(i=>i.id!==id); closeSheet(); render(); }
