@@ -148,7 +148,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .odds-list{display:flex;flex-direction:column;gap:6px}
 .odds-row{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;font-size:15px}
 .odds-row .bar{height:6px;border-radius:4px;background:var(--panel2);margin-top:4px;overflow:hidden}
-.odds-row .bar i{display:block;height:100%;background:var(--accent)}
+.odds-row .bar{position:relative}
+.odds-row .bar i{position:absolute;top:0;bottom:0;display:block;background:var(--accent)}
 .odds-row .pc{text-align:right;color:var(--dim);font-weight:700}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--panel2);padding:12px 18px;border-radius:12px;z-index:20;display:none}
 .tiny{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
@@ -477,7 +478,8 @@ function renderPick(){
   const p = ui.pick;
   const pool = poolFor(p);
   const total = pool.reduce((s,i)=>s+i.weight,0);
-  const sorted = [...pool].sort((a,b)=>b.weight-a.weight);
+  const sorted = [...pool].sort((a,b)=>b.weight-a.weight || a.title.localeCompare(b.title));
+  let cum = 0;   // share of the bar already used by entries above, measured from the right edge
   // Same filter panel as the list tabs (minus "Locked": locked entries are never picked).
   const multi = (key,opts)=>`<div class="seg">${opts.map(([v,l,c])=>
     `<button class="${c||''} ${p[key].includes(v)?'on':''}" data-pm="${key}:${esc(String(v))}">${esc(l)}</button>`).join('')}</div>`;
@@ -494,8 +496,8 @@ function renderPick(){
     <button class="go" id="go" ${pool.length?'':'disabled'}>🎲 ${pool.length?`Pick for me (${pool.length} in pool)`:'Nothing in this pool'}</button>
     <div id="result">${resultHTML()}</div>
     ${pool.length?`<div class="panel"><div class="field"><label>Odds in this pool</label>
-      <div class="odds-list">${sorted.map(i=>{const c=i.weight/total*100;return `<div class="odds-row ${lvClass(i.weight)}">
-        <div>${esc(i.title)} <span class="badge lvb">${levelName(i.weight)}</span><div class="bar"><i class="lvf" style="width:${c}%"></i></div></div>
+      <div class="odds-list">${sorted.map(i=>{const c=i.weight/total*100, from=cum; cum+=c; return `<div class="odds-row ${lvClass(i.weight)}">
+        <div>${esc(i.title)} <span class="badge lvb">${levelName(i.weight)}</span><div class="bar"><i class="lvf" style="right:${from}%;width:max(${c}%,3px)"></i></div></div>
         <div class="pc">${pct(c)}%</div></div>`}).join('')}</div></div></div>`:''}
   </div>`;
 }
