@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Backlog">
+<meta name="theme-color" content="#0f1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Backlog</title>
+<style>
+:root{
+  --bg:#0f1220;--panel:#181c30;--panel2:#20253d;--line:#2c3252;--text:#eef0fa;--dim:#8f96b8;
+  --accent:#7c8cff;--accent2:#ff7ca8;--good:#4ed8a0;--warn:#ffc15e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px 10px;flex-wrap:wrap}
+h1{font-size:26px;margin:0;letter-spacing:-.5px;flex:0 0 auto}
+nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px;flex:1 1 auto;max-width:560px}
+nav button{flex:1;background:none;color:var(--dim);padding:10px 8px;border-radius:10px;font-weight:600;font-size:16px}
+nav button.on{background:var(--accent);color:#fff}
+.spacer{flex:1}
+.iconbtn{background:var(--panel);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:600}
+main{flex:1;overflow-y:auto;padding:6px 20px 90px;-webkit-overflow-scrolling:touch}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.seg{display:flex;background:var(--panel);border-radius:12px;padding:4px;gap:4px}
+.seg button{background:none;color:var(--dim);padding:8px 14px;border-radius:9px;font-weight:600;font-size:15px}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.seg.small button{padding:7px 11px;font-size:14px}
+input[type=search],input[type=text],input[type=number],select,textarea{
+  background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.toolbar input[type=search]{flex:1;min-width:180px;width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.card{background:var(--panel);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid transparent}
+.card:active{border-color:var(--accent)}
+.card .t{font-weight:700;font-size:18px;word-break:break-word}
+.card .sub{color:var(--dim);font-size:14px}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--panel2);color:var(--dim)}
+.badge.w{color:var(--warn)}.badge.f{color:var(--accent2)}.badge.u{color:#9ad}
+.badge.k{color:var(--accent)}.badge.lock{color:#ff8aa5;background:#3a1f2c}
+/* odds colors: cold (unlikely) to hot (very likely) */
+.lv0{--lv:#a78bfa}.lv1{--lv:#5ec2ff}.lv2{--lv:#4ed8a0}.lv3{--lv:#ffc15e}.lv4{--lv:#ff6b6b}
+.badge.lvb{color:var(--lv);box-shadow:inset 0 0 0 1.5px var(--lv)}
+.lvt{color:var(--lv)}
+.seg button.lvbtn{color:var(--lv)}
+.seg button.lvbtn.on{background:var(--lv);color:#10131f;box-shadow:none}
+.odds-row .bar i.lvf{background:var(--lv)}
+.rv-bar{height:5px;border-radius:3px;background:#ffffff1c;margin:18px auto 0;max-width:320px;overflow:hidden}
+.rv-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c8cff,#ff7ca8);transform-origin:left;animation:drain 5s linear forwards}
+@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.actions{display:flex;gap:8px;margin-top:2px}
+.actions button{flex:1;background:var(--panel2);padding:9px;border-radius:10px;font-weight:600;font-size:14.5px}
+.actions button.p{background:var(--accent);color:#fff}
+.empty{color:var(--dim);text-align:center;padding:50px 10px}
+.fab{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));
+  background:var(--accent);color:#fff;width:62px;height:62px;border-radius:50%;font-size:34px;line-height:1;
+  box-shadow:0 8px 24px #0008;z-index:5}
+/* modal */
+.scrim{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.scrim.open{display:flex}
+.sheet{background:var(--bg);border:1.5px solid var(--line);border-radius:22px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:20px}
+.sheet h2{margin:0 0 14px;font-size:22px}
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:13px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg.full{width:100%}.seg.full button{flex:1}
+.wval{display:flex;align-items:center;gap:12px}
+.wval input[type=range]{flex:1;accent-color:var(--warn);height:34px}
+.wval output{min-width:62px;text-align:right;font-weight:800;font-size:20px;color:var(--warn)}
+.hint{font-size:13px;color:var(--dim);margin-top:4px}
+.sheetbtns{display:flex;gap:10px;margin-top:8px}
+.sheetbtns button{flex:1;padding:13px;border-radius:12px;font-weight:700;background:var(--panel2)}
+.sheetbtns .save{background:var(--accent);color:#fff}
+.sheetbtns .del{background:#4a2030;color:#ff8aa5;flex:0 0 auto;padding:13px 18px}
+/* pick */
+.pickwrap{max-width:900px;margin:0 auto}
+.panel{background:var(--panel);border-radius:18px;padding:16px;margin-bottom:14px}
+.panel .field:last-child{margin-bottom:0}
+.go{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:22px;font-weight:800;padding:18px;border-radius:18px;margin-bottom:14px}
+.go:disabled{opacity:.4}
+.result{background:var(--panel);border:2px solid var(--accent);border-radius:22px;padding:26px 20px;text-align:center;margin-bottom:14px}
+.result.spin{border-color:var(--line)}
+.result .big{font-size:34px;font-weight:800;letter-spacing:-.5px;word-break:break-word}
+.result .kind{color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:13px;margin-bottom:6px}
+.result .odds{color:var(--warn);font-weight:700;margin-top:8px}
+.result .actions{max-width:420px;margin:16px auto 0}
+.odds-list{display:flex;flex-direction:column;gap:6px}
+.odds-row{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;font-size:15px}
+.odds-row .bar{height:6px;border-radius:4px;background:var(--panel2);margin-top:4px;overflow:hidden}
+.odds-row .bar i{display:block;height:100%;background:var(--accent)}
+.odds-row .pc{text-align:right;color:var(--dim);font-weight:700}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--panel2);padding:12px 18px;border-radius:12px;z-index:20;display:none}
+.tiny{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+/* pick stage */
+.stage{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 40%,#2a2f5e 0%,#0f1220 65%);overflow:hidden;
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+.stage.open{display:flex;animation:stIn .35s ease-out}
+.stage::before{content:"";position:absolute;inset:-50%;
+  background:conic-gradient(from 0deg,#7c8cff22,#ff7ca822,#ffc15e22,#4ed8a022,#7c8cff22);
+  animation:spinbg 14s linear infinite;pointer-events:none}
+.stage.landed::before{animation-duration:5s;filter:brightness(1.6)}
+@keyframes spinbg{to{transform:rotate(360deg)}}
+@keyframes stIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.st-inner{position:relative;z-index:2;width:min(620px,100%);text-align:center}
+.st-title{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-bottom:18px;min-height:38px}
+.stage.spinning .st-title{animation:blink 0.9s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
+.reel{position:relative;height:288px;overflow:hidden;border-radius:26px;background:#0a0d1acc;
+  border:2px solid #ffffff22;box-shadow:0 20px 60px #000a;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);
+  mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.track{position:absolute;left:0;right:0;top:0;will-change:transform}
+.rrow{height:96px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 22px;
+  font-size:32px;font-weight:800;opacity:.4;transition:opacity .1s}
+.rrow.cur{opacity:1}
+.rrow .re{font-size:34px;flex:0 0 auto}
+.rrow .rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow.win{opacity:1;animation:winpop .7s cubic-bezier(.2,1.6,.4,1) forwards}
+.rrow.win .rt{background:linear-gradient(90deg,#ffc15e,#ff7ca8,#7c8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes winpop{0%{transform:scale(1)}60%{transform:scale(1.22)}100%{transform:scale(1.12)}}
+.mark{position:absolute;left:10px;right:10px;top:96px;height:96px;border-radius:20px;border:3px solid #ff7ca8;pointer-events:none;
+  box-shadow:0 0 22px #ff7ca899,inset 0 0 22px #ff7ca833}
+.stage.spinning .mark{animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 12px #ff7ca866,inset 0 0 12px #ff7ca822}to{box-shadow:0 0 34px #7c8cffcc,inset 0 0 26px #7c8cff44;border-color:#7c8cff}}
+.stage.landed .mark{border-color:#ffc15e;box-shadow:0 0 44px #ffc15ecc,inset 0 0 30px #ffc15e55;animation:flash .9s ease-out}
+@keyframes flash{0%{box-shadow:0 0 90px 30px #fff,inset 0 0 60px #fff}100%{}}
+.stage.landed .reel{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.st-hint{color:var(--dim);margin-top:14px;font-size:14px}
+.reveal{min-height:190px}
+.rv-card{margin-top:18px;animation:rise .5s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+.rv-kind{color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:13px}
+.rv-title{font-size:38px;font-weight:800;letter-spacing:-.5px;margin:6px 0 2px;word-break:break-word}
+.rv-odds{color:var(--warn);font-weight:700}
+.rv-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.rv-btns button{background:#ffffff1c;padding:13px 20px;border-radius:14px;font-weight:700}
+.rv-btns button.p{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Backlog</h1>
+  <nav id="tabs"></nav>
+  <span class="spacer"></span>
+  <button class="iconbtn" id="dataBtn">Backup</button>
+</header>
+<main id="main"></main>
+<button class="fab" id="fab" aria-label="Add">+</button>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="application/json" hidden>
+
+<script>
+const KINDS = {game:'Games', tv:'TV Shows', movie:'Movies'};
+const KIND1 = {game:'Game', tv:'TV Show', movie:'Movie'};
+const KIND_EMOJI = {game:'🎮', tv:'📺', movie:'🎬'};
+const STATUS = {now:'Now', backlog:'Backlog', done:'Done', unavailable:'Unavailable'};
+const NOWLABEL = {game:'Playing', tv:'Watching', movie:'Watching'};
+const POOL_STATUSES = ['now','backlog'];            // statuses the randomizer may pick from
+// Odds levels: each step is double the one before it, Medium is the baseline.
+const LEVELS = [['Very Low',0.25],['Low',0.5],['Medium',1],['High',2],['Very High',4]];
+const KEY = 'backlog.v1';
+const store = (()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)}}}})();
+
+const statusLabel = (kind,s)=> s==='now' ? NOWLABEL[kind] : STATUS[s];
+function snapWeight(w){            // map any old numeric weight to the nearest level
+  w=+w; if(!(w>0)) return LEVELS[0][1];
+  let best=LEVELS[2][1], d=Infinity;
+  for(const [,v] of LEVELS){ const e=Math.abs(Math.log(w/v)); if(e<d){d=e;best=v;} }
+  return best;
+}
+const levelIx = w=>{ const n=LEVELS.findIndex(l=>l[1]===+w); return n<0?2:n; };
+const levelName = w=>LEVELS[levelIx(w)][0];
+const lvClass = w=>'lv'+levelIx(w);
+
+function load(){
+  try{ const d = JSON.parse(store.getItem(KEY)); if(d&&d.items){ d.items.forEach(i=>i.weight=snapWeight(i.weight)); return d; } }catch(e){}
+  return {items:[]};
+}
+let db = load();
+let ui = JSON.parse(store.getItem('backlog.ui')||'null') || {};
+ui.tab = ui.tab || 'game'; ui.status = ui.status || 'now'; ui.q = ui.q || '';
+ui.pick = ui.pick || {};
+(function normPick(p){            // older versions stored single values
+  const ALLK=['game','tv','movie'];
+  if(typeof p.kind==='string') p.kinds = p.kind==='all' ? ALLK : [p.kind];
+  if(typeof p.pool==='string') p.pools = p.pool==='both' ? [...POOL_STATUSES] : [p.pool];
+  delete p.kind; delete p.pool;
+  if(!Array.isArray(p.kinds)||!p.kinds.length) p.kinds=['game'];
+  if(!Array.isArray(p.pools)||!p.pools.length) p.pools=[...POOL_STATUSES];
+  if(typeof p.focus==='string') p.foci = p.focus==='both' ? ['focused','unfocused'] : [p.focus];
+  delete p.focus;
+  if(!Array.isArray(p.foci)||!p.foci.length) p.foci=['focused','unfocused'];
+})(ui.pick);
+let lastPick = null, spinning = false;
+
+function save(){
+  store.setItem(KEY, JSON.stringify(db));
+  store.setItem('backlog.ui', JSON.stringify(ui));
+}
+const uid = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = v=>v<10?v.toFixed(1):Math.round(v);
+
+/* ---------- selection logic ---------- */
+function poolFor(p){
+  return db.items.filter(i=>{
+    if(!p.kinds.includes(i.kind)) return false;
+    if(!p.pools.includes(i.status)) return false;
+    if(!p.foci.includes(i.focused?'focused':'unfocused')) return false;
+    if(isLocked(i)) return false;
+    return i.weight>0;
+  });
+}
+// An entry is locked while the item it requires exists and isn't Done.
+function depOf(i){ return i.dep ? db.items.find(x=>x.id===i.dep) : null; }
+function isLocked(i){ const d=depOf(i); return !!d && d.status!=='done'; }
+function wouldLoop(id, candId){
+  let cur=db.items.find(x=>x.id===candId), n=0;
+  while(cur && n++<100){ if(cur.id===id) return true; cur=depOf(cur); }
+  return false;
+}
+function weightedPick(list){
+  const total = list.reduce((s,i)=>s+i.weight,0);
+  let r = Math.random()*total;
+  for(const i of list){ r-=i.weight; if(r<0) return i; }
+  return list[list.length-1];
+}
+
+/* ---------- rendering ---------- */
+const $ = id=>document.getElementById(id);
+function render(){
+  save();
+  $('tabs').innerHTML = [...Object.entries(KINDS),['pick','🎲 Pick']].map(([k,l])=>
+    `<button class="${ui.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
+  $('fab').style.display = ui.tab==='pick' ? 'none':'block';
+  ui.tab==='pick' ? renderPick() : renderList();
+}
+
+function renderList(){
+  const kind = ui.tab;
+  const all = db.items.filter(i=>i.kind===kind);
+  const cnt = s=>all.filter(i=>i.status===s).length;
+  const q = ui.q.trim().toLowerCase();
+  const items = all.filter(i=>i.status===ui.status && (!q || i.title.toLowerCase().includes(q)))
+    .sort((a,b)=>b.weight-a.weight || a.title.localeCompare(b.title));
+  $('main').innerHTML = `
+    <div class="toolbar">
+      <div class="seg">${Object.keys(STATUS).map(k=>
+        `<button class="${ui.status===k?'on':''}" data-status="${k}">${statusLabel(kind,k)} (${cnt(k)})</button>`).join('')}</div>
+      <input type="search" id="q" placeholder="Search…" value="${esc(ui.q)}">
+    </div>
+    ${items.length?`<div class="grid">${items.map(card).join('')}</div>`
+      :`<div class="empty">Nothing here yet. Tap + to add a ${KIND1[kind].toLowerCase()}.</div>`}`;
+}
+
+function startLabel(kind){ return NOWLABEL[kind]==='Playing'?'▶ Start playing':'▶ Start watching'; }
+function card(i){
+  const next = i.status==='backlog' ? ['now', startLabel(i.kind)]
+            : i.status==='now' ? ['done','✓ Finish']
+            : i.status==='unavailable' ? ['backlog','↺ Now available']
+            : ['backlog','↺ Back to backlog'];
+  return `<div class="card" data-edit="${i.id}">
+    <div class="t">${esc(i.title)}</div>
+    ${i.note?`<div class="sub">${esc(i.note)}</div>`:''}
+    <div class="badges">
+      ${i.platform?`<span class="badge">${esc(i.platform)}</span>`:''}
+      <span class="badge ${i.focused?'f':'u'}">${i.focused?'Focused':'Unfocused'}</span>
+      <span class="badge lvb ${lvClass(i.weight)}">Odds: ${levelName(i.weight)}</span>
+      ${depOf(i)?`<span class="badge ${isLocked(i)?'lock':'k'}">${isLocked(i)?'🔒 Needs':'✓ Unlocked by'}: ${esc(depOf(i).title)}</span>`:''}
+    </div>
+    <div class="actions">
+      <button class="p" data-move="${i.id}:${next[0]}">${next[1]}</button>
+    </div>
+  </div>`;
+}
+
+function renderPick(){
+  const p = ui.pick;
+  const pool = poolFor(p);
+  const total = pool.reduce((s,i)=>s+i.weight,0);
+  const sorted = [...pool].sort((a,b)=>b.weight-a.weight);
+  const multi = (key,opts)=>`<div class="seg full">${opts.map(([v,l])=>
+    `<button class="${p[key].includes(v)?'on':''}" data-pm="${key}:${v}">${l}</button>`).join('')}</div>`;
+  const single = (key,opts)=>`<div class="seg full">${opts.map(([v,l])=>
+    `<button class="${p[key]===v?'on':''}" data-pk="${key}:${v}">${l}</button>`).join('')}</div>`;
+  $('main').innerHTML = `<div class="pickwrap">
+    <div class="panel">
+      <div class="field"><label>What <span class="tiny">· select any</span></label>${multi('kinds',[['game','Games'],['tv','TV'],['movie','Movies']])}</div>
+      <div class="field"><label>From <span class="tiny">· select any</span></label>${multi('pools',[['now','Now Playing / Watching'],['backlog','Backlog']])}</div>
+      <div class="field"><label>Focus <span class="tiny">· select any</span></label>${multi('foci',[['focused','Focused'],['unfocused','Unfocused']])}</div>
+    </div>
+    <button class="go" id="go" ${pool.length?'':'disabled'}>🎲 ${pool.length?`Pick for me (${pool.length} in pool)`:'Nothing in this pool'}</button>
+    <div id="result">${resultHTML()}</div>
+    ${pool.length?`<div class="panel"><div class="field"><label>Odds in this pool</label>
+      <div class="odds-list">${sorted.map(i=>{const c=i.weight/total*100;return `<div class="odds-row ${lvClass(i.weight)}">
+        <div>${esc(i.title)} <span class="badge lvb">${levelName(i.weight)}</span><div class="bar"><i class="lvf" style="width:${c}%"></i></div></div>
+        <div class="pc">${pct(c)}%</div></div>`}).join('')}</div></div></div>`:''}
+  </div>`;
+}
+
+function chanceOf(item){
+  const pool=poolFor(ui.pick), total=pool.reduce((s,i)=>s+i.weight,0);
+  return pool.includes(item) && total ? item.weight/total*100 : null;
+}
+function resultHTML(){
+  const item = lastPick && db.items.includes(lastPick) ? lastPick : null;
+  if(!item) return '';
+  const c = chanceOf(item);
+  const next = item.status==='backlog' ? `<button class="p" data-move="${item.id}:now">${startLabel(item.kind)}</button>`:'';
+  return `<div class="result">
+    <div class="kind">${KIND_EMOJI[item.kind]} ${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)} · ${item.focused?'Focused':'Unfocused'}</div>
+    <div class="big">${esc(item.title)}</div>
+    <div class="odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
+    <div class="actions">${next}<button data-reroll="1">🎲 Spin again</button></div>
+  </div>`;
+}
+
+/* ---------- the big pick experience ---------- */
+const ROW = 96;
+let stageGen = 0, stageWinner = null, skipNow = null;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+(function buildStage(){
+  const s=document.createElement('div'); s.className='stage'; s.id='stage';
+  s.innerHTML=`<canvas id="fx"></canvas>
+    <div class="st-inner">
+      <div class="st-title" id="st-title"></div>
+      <div class="reel" id="reel"><div class="track" id="track"></div><div class="mark"></div></div>
+      <div class="st-hint" id="st-hint">Tap to skip</div>
+      <div class="reveal" id="reveal"></div>
+    </div>`;
+  document.body.appendChild(s);
+})();
+function roll(){
+  if(spinning) return;
+  const pool = poolFor(ui.pick);
+  if(!pool.length) return;
+  openStage(pool, weightedPick(pool));
+}
+
+function openStage(pool, winner){
+  spinning = true; stageWinner = winner; skipNow = null;
+  const gen = ++stageGen;
+  
+  const N = 40 + Math.floor(Math.random()*8);
+  const seq = []; let prev = null;
+  for(let i=0;i<N-1;i++){
+    let c; do{ c = pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && c===prev);
+    seq.push(c); prev=c;
+  }
+  if(pool.length>1 && seq[N-2]===winner) seq[N-2] = pool.find(x=>x!==winner);
+  seq.push(winner);
+
+  const stage=$('stage'), track=$('track');
+  stage.className='stage open spinning';
+  $('st-title').textContent='Rolling…';
+  $('st-hint').style.visibility='visible';
+  $('reveal').innerHTML='';
+  track.style.filter='none';
+  track.innerHTML = seq.map(i=>`<div class="rrow"><span class="re">${KIND_EMOJI[i.kind]}</span><span class="rt">${esc(i.title)}</span></div>`).join('');
+  const rows = track.children;
+
+  const D = reduced ? 900 : 5600;
+  let t0 = performance.now(), lastK = -1;
+  function frame(now){
+    if(gen!==stageGen) return;
+    if(skipNow) t0 = now - D;
+    const x = Math.min(1,(now-t0)/D);
+    const p = (N-1) * (1-Math.pow(1-x,4));        // fast start, long suspenseful crawl at the end
+    track.style.transform = `translateY(${-(p-1)*ROW}px)`;
+    const k = Math.round(p);
+    if(k!==lastK){
+      if(lastK>=0 && rows[lastK]) rows[lastK].classList.remove('cur');
+      if(rows[k]) rows[k].classList.add('cur');
+      lastK = k;
+    }
+    const speed = 4*Math.pow(1-x,3)*(N-1)/D*1000;   // rows per second
+    track.style.filter = (!reduced && speed>14) ? `blur(${Math.min(3,(speed-14)/9).toFixed(1)}px)` : 'none';
+    if(x<1) requestAnimationFrame(frame); else land();
+  }
+  function land(){
+    track.style.filter='none';
+    rows[N-1].classList.add('win');
+    stage.classList.remove('spinning'); stage.classList.add('landed');
+    $('st-hint').style.visibility='hidden';
+    $('st-title').textContent='🎉 Tonight, it\'s…';
+    lastPick = winner; spinning = false;
+    if(!reduced) confetti(gen);
+    setTimeout(()=>{ if(gen===stageGen) $('reveal').innerHTML = revealHTML(winner); }, reduced?0:450);
+    setTimeout(()=>{ if(gen===stageGen) closeStage(); }, reduced?3000:5500);   // auto-close back to the Pick tab
+  }
+  requestAnimationFrame(frame);
+}
+
+function revealHTML(item){
+  const c = chanceOf(item);
+  return `<div class="rv-card">
+    <div class="rv-kind">${KIND_EMOJI[item.kind]} ${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)}</div>
+    <div class="rv-title">${esc(item.title)}</div>
+    <div class="rv-odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
+    <div class="rv-bar"><i></i></div></div>`;
+}
+function closeStage(){
+  stageGen++; spinning=false;
+  $('stage').className='stage';
+  render();
+}
+
+function confetti(gen){
+  const cv=$('fx'), ctx=cv.getContext('2d'), dpr=Math.min(2,devicePixelRatio||1);
+  const W=innerWidth, H=innerHeight; cv.width=W*dpr; cv.height=H*dpr;
+  const cols=['#7c8cff','#ff7ca8','#ffc15e','#4ed8a0','#ffffff'], ps=[];
+  const burst=(x,y,n,a0,a1)=>{ for(let i=0;i<n;i++){
+    const a=a0+Math.random()*(a1-a0), s=9+Math.random()*(H/55);
+    ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,w:7+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.45,c:cols[i%cols.length]}); } };
+  burst(W/2,H*.62,130,-Math.PI*.92,-Math.PI*.08);
+  burst(0,H*.85,70,-1.35,-.7); burst(W,H*.85,70,-Math.PI+.7,-Math.PI+1.35);
+  setTimeout(()=>{ if(gen===stageGen) burst(W/2,H*.7,90,-Math.PI*.9,-Math.PI*.1); },450);
+  const t0=performance.now();
+  (function step(now){
+    if(gen!==stageGen){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); return; }
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    for(let i=ps.length-1;i>=0;i--){
+      const q=ps[i]; q.vy+=.35; q.vx*=.992; q.x+=q.vx; q.y+=q.vy; q.r+=q.vr;
+      if(q.y>H+30){ ps.splice(i,1); continue; }
+      ctx.save(); ctx.translate(q.x,q.y); ctx.rotate(q.r); ctx.fillStyle=q.c; ctx.fillRect(-q.w/2,-q.h/2,q.w,q.h); ctx.restore();
+    }
+    if((ps.length||now-t0<600) && now-t0<6000) requestAnimationFrame(step); else ctx.clearRect(0,0,W,H);
+  })(t0);
+}
+
+/* ---------- edit sheet ---------- */
+function openSheet(id){
+  const isNew = !id;
+  const it = isNew ? {kind:ui.tab, title:'', status:ui.status, weight:1, focused:true, platform:'', note:''}
+                   : {...db.items.find(i=>i.id===id)};
+  it.weight = snapWeight(it.weight);
+  const sh = $('sheet');
+  sh.innerHTML = `
+    <h2 id="f-h">${isNew?'Add':'Edit'} ${KIND1[it.kind]}</h2>
+    <div class="field"><label>Title</label><input type="text" id="f-title" value="${esc(it.title)}" placeholder="Title" autocapitalize="words"></div>
+    <div class="field"><label>Type</label><div class="seg full" id="f-kind">${Object.entries(KIND1).map(([k,l])=>
+      `<button data-v="${k}" class="${it.kind===k?'on':''}">${l}</button>`).join('')}</div></div>
+    <div class="field"><label>Status</label><div class="seg full" id="f-status"></div></div>
+    <div class="field"><label>Focus</label><div class="seg full" id="f-focus">
+      <button data-v="1" class="${it.focused?'on':''}">Focused</button>
+      <button data-v="0" class="${!it.focused?'on':''}">Unfocused</button></div></div>
+    <div class="field"><label>Odds modifier</label>
+      <div class="seg full small" id="f-w">${LEVELS.map(([n,v])=>
+        `<button data-v="${v}" class="lvbtn lv${LEVELS.findIndex(l=>l[1]===v)} ${it.weight===v?'on':''}">${n}</button>`).join('')}</div>
+      <div class="hint">Medium is normal. High is twice as likely as Medium and Very High is four times; Low and Very Low are half and a quarter.</div></div>
+    <div class="field"><label>Requires (must be Done first)</label>
+      <select id="f-dep"><option value="">None</option>${db.items
+        .filter(x=>x.id!==id && !wouldLoop(id,x.id))
+        .sort((a,b)=>a.title.localeCompare(b.title))
+        .map(x=>`<option value="${x.id}" ${it.dep===x.id?'selected':''}>${esc(x.title)} (${KIND1[x.kind]}${x.status==='done'?', done':''})</option>`).join('')}</select>
+      <div class="hint">This entry won't come up in random picks until the one above is marked Done.</div></div>
+    <div class="field"><label id="f-pl"></label><input type="text" id="f-plat" value="${esc(it.platform)}"></div>
+    <div class="field"><label>Notes (optional)</label><input type="text" id="f-note" value="${esc(it.note)}" placeholder="e.g. season 2, ep 4"></div>
+    <div class="sheetbtns">
+      ${isNew?'':'<button class="del" id="f-del">Delete</button>'}
+      <button id="f-cancel">Cancel</button>
+      <button class="save" id="f-save">Save</button>
+    </div>`;
+  $('scrim').classList.add('open');
+  function drawKindDependent(){      // labels that change with Type (Playing vs Watching)
+    $('f-h').textContent = `${isNew?'Add':'Edit'} ${KIND1[it.kind]}`;
+    $('f-status').innerHTML = Object.keys(STATUS).map(k=>
+      `<button data-v="${k}" class="${it.status===k?'on':''}">${statusLabel(it.kind,k)}</button>`).join('');
+    $('f-pl').textContent = (it.kind==='game'?'Platform':'Where to watch')+' (optional)';
+  }
+  drawKindDependent();
+  const segs = (sid,cb)=>$(sid).onclick=e=>{const b=e.target.closest('button'); if(!b) return;
+    [...$(sid).children].forEach(x=>x.classList.toggle('on',x===b)); cb(b.dataset.v);};
+  segs('f-kind',v=>{it.kind=v; drawKindDependent();});
+  segs('f-status',v=>it.status=v);
+  segs('f-focus',v=>it.focused=v==='1');
+  segs('f-w',v=>it.weight=+v);
+  $('f-cancel').onclick=closeSheet;
+  $('f-save').onclick=()=>{
+    const title=$('f-title').value.trim();
+    if(!title){ $('f-title').focus(); return; }
+    it.dep=$('f-dep').value||''; it.title=title; it.platform=$('f-plat').value.trim(); it.note=$('f-note').value.trim();
+    if(isNew){ it.id=uid(); it.added=Date.now(); db.items.push(it); }
+    else { const idx=db.items.findIndex(i=>i.id===id); db.items[idx]={...db.items[idx],...it}; }
+    closeSheet(); render();
+  };
+  if(!isNew) $('f-del').onclick=()=>{
+    if(confirm(`Delete "${it.title}"?`)){ db.items=db.items.filter(i=>i.id!==id); closeSheet(); render(); }
+  };
+  if(isNew) setTimeout(()=>$('f-title').focus(),50);
+}
+function closeSheet(){ $('scrim').classList.remove('open'); }
+
+/* ---------- backup ---------- */
+function openBackup(){
+  $('sheet').innerHTML = `<h2>Backup</h2>
+    <p class="hint" style="font-size:15px">Your list lives only on this iPad (in Safari's storage). Export a backup now and then, especially before clearing Safari data.</p>
+    <div class="sheetbtns" style="flex-direction:column">
+      <button id="b-exp">Export backup file</button>
+      <button id="b-imp">Import backup file</button>
+      <button id="b-x">Close</button>
+    </div>`;
+  $('scrim').classList.add('open');
+  $('b-x').onclick=closeSheet;
+  $('b-imp').onclick=()=>$('file').click();
+  $('b-exp').onclick=()=>{
+    const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='backlog-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  };
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!Array.isArray(d.items)) throw 0;
+    if(confirm(`Replace current list with ${d.items.length} items from the backup?`)){
+      d.items.forEach(i=>i.weight=snapWeight(i.weight));
+      db=d; closeSheet(); render(); toast('Imported'); }
+  }catch{ toast('That file is not a valid backup'); }
+  e.target.value='';
+};
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200);}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  let b;
+  if($('stage').classList.contains('landed')){ closeStage(); return; }   // tap to close early
+  if($('stage').classList.contains('spinning')){ skipNow=true; return; }
+  if(b=t.closest('[data-tab]')){ ui.tab=b.dataset.tab; render(); return; }
+  if(b=t.closest('[data-status]')){ ui.status=b.dataset.status; render(); return; }
+  if(b=t.closest('[data-pk]')){ const [k,v]=b.dataset.pk.split(':'); ui.pick[k]=v; lastPick=null; render(); return; }
+  if(b=t.closest('[data-pm]')){            // multi-select toggle; keep at least one selected
+    const [k,v]=b.dataset.pm.split(':'), arr=ui.pick[k], ix=arr.indexOf(v);
+    if(ix>=0){ if(arr.length>1) arr.splice(ix,1); } else arr.push(v);
+    lastPick=null; render(); return; }
+  if(b=t.closest('[data-move]')){ e.stopPropagation(); const [id,s]=b.dataset.move.split(':');
+    const it=db.items.find(i=>i.id===id); it.status=s; render(); return; }
+  if(t.closest('[data-reroll]')){ roll(); return; }
+  if(t.id==='go'){ roll(); return; }
+  if(b=t.closest('[data-edit]')){ openSheet(b.dataset.edit); return; }
+  if(t===$('scrim')) closeSheet();
+});
+$('fab').onclick=()=>openSheet();
+$('dataBtn').onclick=openBackup;
+document.addEventListener('input',e=>{ if(e.target.id==='q'){ ui.q=e.target.value; const pos=e.target.selectionStart; renderList(); const q=$('q'); q.focus(); q.setSelectionRange(pos,pos); store.setItem('backlog.ui',JSON.stringify(ui)); }});
+
+render();
+if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
