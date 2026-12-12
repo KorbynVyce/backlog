@@ -23,12 +23,19 @@ body{padding:calc(max(env(safe-area-inset-top),24px) + 12px) env(safe-area-inset
   display:flex;flex-direction:column;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px 10px;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px 10px;flex-wrap:nowrap}
+header .iconbtn{flex:0 0 auto}
 h1{font-size:26px;margin:0;letter-spacing:-.5px;flex:0 0 auto}
-nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px;flex:1 1 auto;max-width:560px}
-nav button{flex:1;background:none;color:var(--dim);padding:10px 8px;border-radius:10px;font-weight:600;font-size:16px}
+nav{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:14px;flex:1 1 0;min-width:0;max-width:820px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 auto;white-space:nowrap;background:none;color:var(--dim);padding:10px 11px;border-radius:10px;font-weight:600;font-size:15.5px}
 nav button.on{background:var(--accent);color:#fff}
-.spacer{flex:1}
+@media(max-width:780px){            /* narrow screens: tabs get their own full-width row */
+  header{flex-wrap:wrap;row-gap:8px}
+  h1{margin-right:auto}
+  nav{order:3;flex:1 1 100%;max-width:none}
+}
+.spacer{display:none}
 .iconbtn{background:var(--panel);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:600}
 main{flex:1;overflow-y:auto;padding:6px 20px 90px;-webkit-overflow-scrolling:touch}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
@@ -40,11 +47,42 @@ input[type=search],input[type=text],input[type=number],select,textarea{
   background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .toolbar input[type=search]{flex:1;min-width:180px;width:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
-.card{background:var(--panel);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1.5px solid transparent}
+.grid{display:flex;flex-direction:column;gap:5px}
+.card{background:var(--panel);border-radius:11px;padding:5px 8px 5px 14px;display:grid;
+  grid-template-columns:minmax(0,1fr) var(--pw,0px) var(--fw,80px) var(--ow,80px) 190px;align-items:center;column-gap:8px;border:1.5px solid transparent}
+.card .info{min-width:0;line-height:1.2}
+.card .badges{display:contents}
+.card .badge{width:100%;text-align:center;font-size:12px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .actions{margin:0;display:block}
+.card .actions button{width:100%;padding:5px 8px;font-size:13.5px;border-radius:8px}
+.card .lockbox{height:29px;line-height:29px;padding:0 8px;border-radius:8px;text-align:center;font-size:13px;font-weight:700;
+  color:#ff8aa5;background:#3a1f2c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .sub.lk{color:#ff8aa5}
+@media(max-width:760px){
+  .card{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:5px;padding:7px 10px}
+  .card .info,.card .actions{grid-column:1/-1}
+  .card .badge{width:100%}
+}
+/* flow chart */
+.fbtn{white-space:nowrap}.fbtn.act{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
+.panel.fpanel{position:relative;padding:8px 10px;border-radius:12px;margin-bottom:8px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px 10px}
+.fcol>label{padding-left:10px;display:block;font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.fcol .seg{flex-direction:column;padding:2px;gap:2px;border-radius:9px}
+.fpanel .seg button{padding:4px 8px;font-size:13px;border-radius:7px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.freset{position:absolute;top:4px;right:8px;background:none;color:var(--dim);padding:2px 8px;border-radius:8px;font-weight:600;font-size:12.5px}
+.sortsel{width:auto;padding:9px 10px;border-radius:12px;font-size:14.5px}
+.flowhead{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0 12px;color:var(--dim);font-size:14px}
+.flowhead i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.flowwrap{overflow:auto;background:var(--panel);border-radius:18px;padding:10px;-webkit-overflow-scrolling:touch}
+.flowwrap svg{display:block}
+.fn{cursor:pointer}.fn rect{fill:var(--panel2);stroke-width:2}
+.fn .t1{fill:var(--text);font:700 15px -apple-system,system-ui,sans-serif}
+.fn .t2{font:600 12.5px -apple-system,system-ui,sans-serif}
+.fe{fill:none;stroke-width:2}
 .card:active{border-color:var(--accent)}
-.card .t{font-weight:700;font-size:18px;word-break:break-word}
-.card .sub{color:var(--dim);font-size:14px}
+.card .t{font-weight:700;font-size:16.5px;word-break:break-word}
+.card .sub{color:var(--dim);font-size:13px}
 .badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--panel2);color:var(--dim)}
 .badge.w{color:var(--warn)}.badge.f{color:var(--accent2)}.badge.u{color:#9ad}
@@ -93,7 +131,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .result.spin{border-color:var(--line)}
 .result .big{font-size:34px;font-weight:800;letter-spacing:-.5px;word-break:break-word}
 .result .kind{color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:13px;margin-bottom:6px}
-.result .odds{color:var(--warn);font-weight:700;margin-top:8px}
+.result .odds{font-weight:700;margin-top:8px}
 .result .actions{max-width:420px;margin:16px auto 0}
 .odds-list{display:flex;flex-direction:column;gap:6px}
 .odds-row{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;font-size:15px}
@@ -126,7 +164,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .rrow{height:96px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 22px;
   font-size:32px;font-weight:800;opacity:.4;transition:opacity .1s}
 .rrow.cur{opacity:1}
-.rrow .re{font-size:34px;flex:0 0 auto}
+.rrow .re{flex:0 0 auto;display:flex;color:var(--accent)}
+.rrow .re .ki{width:34px;height:34px;margin:0}
+.ki{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.45em;color:var(--accent);flex:0 0 auto}
 .rrow .rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow.win{opacity:1;animation:winpop .7s cubic-bezier(.2,1.6,.4,1) forwards}
 .rrow.win .rt{background:linear-gradient(90deg,#ffc15e,#ff7ca8,#7c8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -145,7 +185,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
 .rv-kind{color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:13px}
 .rv-title{font-size:38px;font-weight:800;letter-spacing:-.5px;margin:6px 0 2px;word-break:break-word}
-.rv-odds{color:var(--warn);font-weight:700}
+.rv-odds{font-weight:700}
 .rv-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .rv-btns button{background:#ffffff1c;padding:13px 20px;border-radius:14px;font-weight:700}
 .rv-btns button.p{background:var(--accent);color:#fff}
@@ -168,7 +208,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 <script>
 const KINDS = {game:'Games', tv:'TV Shows', movie:'Movies'};
 const KIND1 = {game:'Game', tv:'TV Show', movie:'Movie'};
-const KIND_EMOJI = {game:'🎮', tv:'📺', movie:'🎬'};
+// Single-color line icons (drawn in the current text color).
+const ICON_PATHS = {
+  game:'<path d="M7 7h10a4 4 0 0 1 4 4v3.5a2.8 2.8 0 0 1-4.9 1.9L14.5 14.5h-5l-1.6 1.9A2.8 2.8 0 0 1 3 14.5V11a4 4 0 0 1 4-4z"/><path d="M7.5 10v3M6 11.5h3"/><circle cx="15.6" cy="10.6" r=".6" fill="currentColor"/><circle cx="17.8" cy="12.4" r=".6" fill="currentColor"/>',
+  tv:'<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8 3l4 4 4-4"/>',
+  movie:'<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7.5 4v16M16.5 4v16M3 9h4.5M3 12h4.5M3 15h4.5M16.5 9H21M16.5 12H21M16.5 15H21"/>'
+};
+const kindIcon = k=>`<svg class="ki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[k]}</svg>`;
 const STATUS = {now:'Now', backlog:'Backlog', done:'Done', unavailable:'Unavailable'};
 const NOWLABEL = {game:'Playing', tv:'Watching', movie:'Watching'};
 const POOL_STATUSES = ['now','backlog'];            // statuses the randomizer may pick from
@@ -177,7 +223,7 @@ const LEVELS = [['Very Low',0.25],['Low',0.5],['Medium',1],['High',2],['Very Hig
 const KEY = 'backlog.v1';
 const store = (()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)}}}})();
 
-const statusLabel = (kind,s)=> s==='now' ? NOWLABEL[kind] : STATUS[s];
+const statusLabel = (kind,s)=> s==='now' ? (NOWLABEL[kind]||'Playing / Watching') : STATUS[s];
 function snapWeight(w){            // map any old numeric weight to the nearest level
   w=+w; if(!(w>0)) return LEVELS[0][1];
   let best=LEVELS[2][1], d=Infinity;
@@ -201,11 +247,13 @@ ui.pick = ui.pick || {};
   if(typeof p.kind==='string') p.kinds = p.kind==='all' ? ALLK : [p.kind];
   if(typeof p.pool==='string') p.pools = p.pool==='both' ? [...POOL_STATUSES] : [p.pool];
   delete p.kind; delete p.pool;
-  if(!Array.isArray(p.kinds)||!p.kinds.length) p.kinds=['game'];
-  if(!Array.isArray(p.pools)||!p.pools.length) p.pools=[...POOL_STATUSES];
+  if(!Array.isArray(p.kinds)) p.kinds=[];          // empty selection = no restriction
+  if(!Array.isArray(p.pools)) p.pools=[];
   if(typeof p.focus==='string') p.foci = p.focus==='both' ? ['focused','unfocused'] : [p.focus];
   delete p.focus;
-  if(!Array.isArray(p.foci)||!p.foci.length) p.foci=['focused','unfocused'];
+  if(!Array.isArray(p.foci)) p.foci=[];
+  if(!Array.isArray(p.odds)) p.odds=[];
+  if(!Array.isArray(p.plats)) p.plats=[];
 })(ui.pick);
 let lastPick = null, spinning = false;
 
@@ -220,9 +268,11 @@ const pct = v=>v<10?v.toFixed(1):Math.round(v);
 /* ---------- selection logic ---------- */
 function poolFor(p){
   return db.items.filter(i=>{
-    if(!p.kinds.includes(i.kind)) return false;
-    if(!p.pools.includes(i.status)) return false;
-    if(!p.foci.includes(i.focused?'focused':'unfocused')) return false;
+    if(p.kinds.length && !p.kinds.includes(i.kind)) return false;
+    if(!(p.pools.length ? p.pools : POOL_STATUSES).includes(i.status)) return false;
+    if(p.foci.length && !p.foci.includes(i.focused?'focused':'unfocused')) return false;
+    if(p.odds.length && !p.odds.includes(+i.weight)) return false;
+    if(p.plats.length && !p.plats.includes(i.platform||'')) return false;
     if(isLocked(i)) return false;
     return i.weight>0;
   });
@@ -246,27 +296,145 @@ function weightedPick(list){
 const $ = id=>document.getElementById(id);
 function render(){
   save();
-  $('tabs').innerHTML = [...Object.entries(KINDS),['pick','🎲 Pick']].map(([k,l])=>
+  $('tabs').innerHTML = [['all','All'],...Object.entries(KINDS),['flow','🔗 Dependencies'],['pick','🎲 Pick']].map(([k,l])=>
     `<button class="${ui.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('');
   $('fab').style.display = ui.tab==='pick' ? 'none':'block';
-  ui.tab==='pick' ? renderPick() : renderList();
+  ui.tab==='pick' ? renderPick() : ui.tab==='flow' ? renderFlow() : renderList();
+}
+
+/* ---------- dependency flow chart ---------- */
+const STATUS_COL = {now:'#7c8cff',backlog:'#8f96b8',done:'#4ed8a0',unavailable:'#ff8aa5'};
+function renderFlow(){
+  const kids={}, involved=new Set();
+  db.items.forEach(i=>{ const d=depOf(i); if(d){ (kids[d.id]=kids[d.id]||[]).push(i); involved.add(i.id); involved.add(d.id); } });
+  const byTitle=(a,b)=>a.title.localeCompare(b.title);
+  const roots=db.items.filter(i=>involved.has(i.id) && !depOf(i)).sort(byTitle);
+  if(!roots.length){
+    $('main').innerHTML='<div class="empty">No dependencies yet.<br>Open any entry and set “Requires” to see it here.</div>'; return;
+  }
+  const NW=220, NH=56, CG=64, RG=14, PAD=12;
+  const pos={}, seen=new Set(); let row=0, maxD=0;
+  function place(n,d){
+    seen.add(n.id); maxD=Math.max(maxD,d);
+    const ch=(kids[n.id]||[]).filter(c=>!seen.has(c.id)).sort(byTitle);
+    if(!ch.length){ pos[n.id]={d,y:row++}; return pos[n.id].y; }
+    const ys=ch.map(c=>place(c,d+1));
+    pos[n.id]={d,y:(ys[0]+ys[ys.length-1])/2}; return pos[n.id].y;
+  }
+  roots.forEach(r=>{ place(r,0); row+=0.5; });
+  const X=d=>PAD+d*(NW+CG), Y=y=>PAD+y*(NH+RG);
+  const W=PAD*2+(maxD+1)*NW+maxD*CG, H=PAD*2+(row-0.5)*(NH+RG)-RG;
+  let edges='', nodes='';
+  db.items.forEach(i=>{
+    const p=pos[i.id], d=depOf(i), q=d&&pos[d.id]; if(!p||!q) return;
+    const x1=X(q.d)+NW, y1=Y(q.y)+NH/2, x2=X(p.d), y2=Y(p.y)+NH/2, mx=(x1+x2)/2;
+    edges+=`<path class="fe" style="stroke:${d.status==='done'?'#4ed8a0':'#4a5180'}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2-6},${y2}"/>`
+         +`<path d="M${x2-7},${y2-5} L${x2},${y2} L${x2-7},${y2+5} Z" style="fill:${d.status==='done'?'#4ed8a0':'#4a5180'}"/>`;
+  });
+  const clip=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+  db.items.forEach(i=>{
+    const p=pos[i.id]; if(!p) return;
+    const col=STATUS_COL[i.status]||'#8f96b8', locked=isLocked(i);
+    nodes+=`<g class="fn" data-edit="${i.id}" transform="translate(${X(p.d)},${Y(p.y)})">
+      <rect width="${NW}" height="${NH}" rx="14" style="stroke:${col}"${locked?' stroke-dasharray="6 4"':''}/>
+      <svg x="13" y="9" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[i.kind]}</svg>
+      <text class="t1" x="38" y="24">${esc(clip(i.title,20))}</text>
+      <text class="t2" x="14" y="43" style="fill:${col}">${esc(statusLabel(i.kind,i.status))}${locked?' · 🔒 locked':''}</text></g>`;
+  });
+  $('main').innerHTML=`
+    <div class="flowhead"><span>Each entry unlocks the ones to its right once it’s Done.</span>
+      ${Object.keys(STATUS).map(k=>`<span><i style="background:${STATUS_COL[k]}"></i>${k==='now'?'Playing / Watching':STATUS[k]}</span>`).join('')}
+      <span>- - dashed = locked</span></div>
+    <div class="flowwrap"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${edges}${nodes}</svg></div>`;
+}
+
+/* ---------- list filters ---------- */
+const KIND_ORDER = ['game','tv','movie'];
+const SORTS = {
+  'odds-desc':['Odds: high → low',(a,b)=>b.weight-a.weight],
+  'title-asc':['Title: A → Z',(a,b)=>a.title.localeCompare(b.title)],
+  'new':['Newest added',(a,b)=>(b.added||0)-(a.added||0)],
+  'focus':['Focused first',(a,b)=>(b.focused?1:0)-(a.focused?1:0)],
+  'focus-last':['Focused last',(a,b)=>(a.focused?1:0)-(b.focused?1:0)],
+  'type':['Type',(a,b)=>KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind)],
+  'plat':['Platform',(a,b)=>(!a.platform)-(!b.platform) || (a.platform||'').localeCompare(b.platform||'')]
+};
+if(!SORTS[ui.sort]) ui.sort='odds-desc';
+// An empty selection means "no restriction" (show all).
+const FDEFAULT = ()=>({locked:'all', foci:[], odds:[], plats:[], kinds:[]});
+ui.f = Object.assign(FDEFAULT(), ui.f||{});
+// Earlier versions stored "everything selected"; treat that as no restriction.
+if(ui.f.foci.length>=2) ui.f.foci=[];
+if(ui.f.odds.length>=LEVELS.length) ui.f.odds=[];
+if(ui.f.kinds.length>=3) ui.f.kinds=[];
+function filterCount(){
+  const f=ui.f; let n=0;
+  if(f.locked!=='all') n++;
+  if(f.foci.length) n++;
+  if(f.odds.length) n++;
+  if(f.plats.length) n++;
+  if(ui.tab==='all' && f.kinds.length) n++;
+  return n;
+}
+function passes(i){
+  const f=ui.f;
+  if(f.locked==='hide' && isLocked(i)) return false;
+  if(f.locked==='only' && !isLocked(i)) return false;
+  if(f.foci.length && !f.foci.includes(i.focused?'focused':'unfocused')) return false;
+  if(f.odds.length && !f.odds.includes(+i.weight)) return false;
+  if(f.plats.length && !f.plats.includes(i.platform||'')) return false;
+  if(ui.tab==='all' && f.kinds.length && !f.kinds.includes(i.kind)) return false;
+  return true;
+}
+function filterPanel(scope){
+  const f=ui.f;
+  const multi=(key,opts,cls)=>`<div class="seg">${opts.map(([v,l,c])=>
+    `<button class="${c||''} ${f[key].includes(v)?'on':''}" data-fm="${key}:${esc(String(v))}">${esc(l)}</button>`).join('')}</div>`;
+  const plats=[...new Set(scope.map(i=>i.platform).filter(Boolean))].sort();
+  return `<div class="panel fpanel"><button class="freset" data-freset="1">Reset</button><div class="fcols">
+    <div class="fcol"><label>Locked</label><div class="seg">${[['all','Show'],['hide','Hide'],['only','Only']].map(([v,l])=>
+      `<button class="${f.locked===v?'on':''}" data-fl="${v}">${l}</button>`).join('')}</div></div>
+    ${ui.tab==='all'?`<div class="fcol"><label>Type</label>${multi('kinds',[['game','Games'],['tv','TV'],['movie','Movies']])}</div>`:''}
+    <div class="fcol"><label>Focus</label>${multi('foci',[['focused','Focused'],['unfocused','Unfocused']])}</div>
+    <div class="fcol"><label>Odds</label>${multi('odds',LEVELS.map(([n,v],ix)=>[v,n,'lvbtn lv'+ix]))}</div>
+    ${plats.length?`<div class="fcol"><label>Platform</label>${multi('plats',plats.map(p=>[p,p]))}</div>`:''}
+  </div></div>`;
+}
+
+// Tag columns are sized from the text they must hold: the widest platform shown,
+// "Unfocused", and "Very High".
+const _ctx = document.createElement('canvas').getContext('2d');
+function tw(text){
+  _ctx.font = '700 12px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif';
+  return Math.ceil(_ctx.measureText(text).width) + 20;
+}
+function tagVars(items){
+  const plats = items.map(i=>i.platform).filter(Boolean);
+  const pw = plats.length ? Math.min(180, Math.max(...plats.map(tw))) : 0;
+  return `--pw:${pw}px;--fw:${tw('Unfocused')}px;--ow:${tw('Very High')}px`;
 }
 
 function renderList(){
   const kind = ui.tab;
-  const all = db.items.filter(i=>i.kind===kind);
-  const cnt = s=>all.filter(i=>i.status===s).length;
+  const scope = kind==='all' ? db.items : db.items.filter(i=>i.kind===kind);
   const q = ui.q.trim().toLowerCase();
-  const items = all.filter(i=>i.status===ui.status && (!q || i.title.toLowerCase().includes(q)))
-    .sort((a,b)=>b.weight-a.weight || a.title.localeCompare(b.title));
+  const base = scope.filter(i=>passes(i) && (!q || i.title.toLowerCase().includes(q)));
+  const cnt = s=>base.filter(i=>i.status===s).length;
+  const items = base.filter(i=>i.status===ui.status)
+    .sort((a,b)=>SORTS[ui.sort][1](a,b) || a.title.localeCompare(b.title));
+  const fc = filterCount();
   $('main').innerHTML = `
     <div class="toolbar">
       <div class="seg">${Object.keys(STATUS).map(k=>
         `<button class="${ui.status===k?'on':''}" data-status="${k}">${statusLabel(kind,k)} (${cnt(k)})</button>`).join('')}</div>
       <input type="search" id="q" placeholder="Search…" value="${esc(ui.q)}">
+      <select id="sortSel" class="sortsel" aria-label="Sort">${Object.entries(SORTS).map(([k,[l]])=>
+        `<option value="${k}" ${ui.sort===k?'selected':''}>Sort: ${l}</option>`).join('')}</select>
+      <button class="iconbtn fbtn ${fc?'act':''}" data-fopen="1">⚙ Filters${fc?` (${fc})`:''}</button>
     </div>
-    ${items.length?`<div class="grid">${items.map(card).join('')}</div>`
-      :`<div class="empty">Nothing here yet. Tap + to add a ${KIND1[kind].toLowerCase()}.</div>`}`;
+    ${ui.fopen?filterPanel(scope):''}
+    ${items.length?`<div class="grid" style="${tagVars(items)}">${items.map(card).join('')}</div>`
+      :`<div class="empty">${fc||q?'No entries match the current filters.':kind==='all'?'Nothing here yet. Tap + to add something.':`Nothing here yet. Tap + to add a ${KIND1[kind].toLowerCase()}.`}</div>`}`;
 }
 
 function startLabel(kind){ return NOWLABEL[kind]==='Playing'?'▶ Start playing':'▶ Start watching'; }
@@ -275,17 +443,19 @@ function card(i){
             : i.status==='now' ? ['done','✓ Finish']
             : i.status==='unavailable' ? ['backlog','↺ Now available']
             : ['backlog','↺ Back to backlog'];
+  const lk=isLocked(i), startLocked=lk&&next[0]==='now';
+  const needs=lk?`🔒 Needs: ${esc(depOf(i).title)}`:'';
   return `<div class="card" data-edit="${i.id}">
-    <div class="t">${esc(i.title)}</div>
-    ${i.note?`<div class="sub">${esc(i.note)}</div>`:''}
+    <div class="info"><div class="t">${ui.tab==='all'?kindIcon(i.kind):''}${esc(i.title)}</div>
+    ${i.note?`<div class="sub">${esc(i.note)}</div>`:''}${lk&&!startLocked?`<div class="sub lk">${needs}</div>`:''}</div>
     <div class="badges">
-      ${i.platform?`<span class="badge">${esc(i.platform)}</span>`:''}
+      ${i.platform?`<span class="badge" title="${esc(i.platform)}">${esc(i.platform)}</span>`:'<span></span>'}
       <span class="badge ${i.focused?'f':'u'}">${i.focused?'Focused':'Unfocused'}</span>
-      <span class="badge lvb ${lvClass(i.weight)}">Odds: ${levelName(i.weight)}</span>
-      ${depOf(i)?`<span class="badge ${isLocked(i)?'lock':'k'}">${isLocked(i)?'🔒 Needs':'✓ Unlocked by'}: ${esc(depOf(i).title)}</span>`:''}
+      <span class="badge lvb ${lvClass(i.weight)}">${levelName(i.weight)}</span>
     </div>
     <div class="actions">
-      <button class="p" data-move="${i.id}:${next[0]}">${next[1]}</button>
+      ${startLocked?`<div class="lockbox" title="${esc(depOf(i).title)}">${needs}</div>`
+        :`<button class="p" data-move="${i.id}:${next[0]}">${next[1]}</button>`}
     </div>
   </div>`;
 }
@@ -295,16 +465,19 @@ function renderPick(){
   const pool = poolFor(p);
   const total = pool.reduce((s,i)=>s+i.weight,0);
   const sorted = [...pool].sort((a,b)=>b.weight-a.weight);
-  const multi = (key,opts)=>`<div class="seg full">${opts.map(([v,l])=>
-    `<button class="${p[key].includes(v)?'on':''}" data-pm="${key}:${v}">${l}</button>`).join('')}</div>`;
-  const single = (key,opts)=>`<div class="seg full">${opts.map(([v,l])=>
-    `<button class="${p[key]===v?'on':''}" data-pk="${key}:${v}">${l}</button>`).join('')}</div>`;
+  // Same filter panel as the list tabs (minus "Locked": locked entries are never picked).
+  const multi = (key,opts)=>`<div class="seg">${opts.map(([v,l,c])=>
+    `<button class="${c||''} ${p[key].includes(v)?'on':''}" data-pm="${key}:${esc(String(v))}">${esc(l)}</button>`).join('')}</div>`;
+  const scope = p.kinds.length ? db.items.filter(i=>p.kinds.includes(i.kind)) : db.items;
+  const plats = [...new Set(scope.map(i=>i.platform).filter(Boolean))].sort();
   $('main').innerHTML = `<div class="pickwrap">
-    <div class="panel">
-      <div class="field"><label>What <span class="tiny">· select any</span></label>${multi('kinds',[['game','Games'],['tv','TV'],['movie','Movies']])}</div>
-      <div class="field"><label>From <span class="tiny">· select any</span></label>${multi('pools',[['now','Now Playing / Watching'],['backlog','Backlog']])}</div>
-      <div class="field"><label>Focus <span class="tiny">· select any</span></label>${multi('foci',[['focused','Focused'],['unfocused','Unfocused']])}</div>
-    </div>
+    <div class="panel fpanel"><button class="freset" data-preset="1">Reset</button><div class="fcols">
+      <div class="fcol"><label>Type</label>${multi('kinds',[['game','Games'],['tv','TV'],['movie','Movies']])}</div>
+      <div class="fcol"><label>From</label>${multi('pools',[['now','Now Playing / Watching'],['backlog','Backlog']])}</div>
+      <div class="fcol"><label>Focus</label>${multi('foci',[['focused','Focused'],['unfocused','Unfocused']])}</div>
+      <div class="fcol"><label>Odds</label>${multi('odds',LEVELS.map(([n,v],ix)=>[v,n,'lvbtn lv'+ix]))}</div>
+      ${plats.length?`<div class="fcol"><label>Platform</label>${multi('plats',plats.map(x=>[x,x]))}</div>`:''}
+    </div></div>
     <button class="go" id="go" ${pool.length?'':'disabled'}>🎲 ${pool.length?`Pick for me (${pool.length} in pool)`:'Nothing in this pool'}</button>
     <div id="result">${resultHTML()}</div>
     ${pool.length?`<div class="panel"><div class="field"><label>Odds in this pool</label>
@@ -324,7 +497,7 @@ function resultHTML(){
   const c = chanceOf(item);
   const next = item.status==='backlog' ? `<button class="p" data-move="${item.id}:now">${startLabel(item.kind)}</button>`:'';
   return `<div class="result">
-    <div class="kind">${KIND_EMOJI[item.kind]} ${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)} · ${item.focused?'Focused':'Unfocused'}</div>
+    <div class="kind">${kindIcon(item.kind)}${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)} · ${item.focused?'Focused':'Unfocused'}</div>
     <div class="big">${esc(item.title)}</div>
     <div class="odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
     <div class="actions">${next}<button data-reroll="1">🎲 Spin again</button></div>
@@ -373,7 +546,7 @@ function openStage(pool, winner){
   $('st-hint').style.visibility='visible';
   $('reveal').innerHTML='';
   track.style.filter='none';
-  track.innerHTML = seq.map(i=>`<div class="rrow"><span class="re">${KIND_EMOJI[i.kind]}</span><span class="rt">${esc(i.title)}</span></div>`).join('');
+  track.innerHTML = seq.map(i=>`<div class="rrow"><span class="re">${kindIcon(i.kind)}</span><span class="rt">${esc(i.title)}</span></div>`).join('');
   const rows = track.children;
 
   const D = reduced ? 900 : 5600;
@@ -411,7 +584,7 @@ function openStage(pool, winner){
 function revealHTML(item){
   const c = chanceOf(item);
   return `<div class="rv-card">
-    <div class="rv-kind">${KIND_EMOJI[item.kind]} ${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)}</div>
+    <div class="rv-kind">${kindIcon(item.kind)}${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)}</div>
     <div class="rv-title">${esc(item.title)}</div>
     <div class="rv-odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
     <div class="rv-bar"><i></i></div></div>`;
@@ -448,7 +621,7 @@ function confetti(gen){
 /* ---------- edit sheet ---------- */
 function openSheet(id){
   const isNew = !id;
-  const it = isNew ? {kind:ui.tab, title:'', status:ui.status, weight:1, focused:true, platform:'', note:''}
+  const it = isNew ? {kind:KINDS[ui.tab]?ui.tab:'game', title:'', status:ui.status, weight:1, focused:true, platform:'', note:''}
                    : {...db.items.find(i=>i.id===id)};
   it.weight = snapWeight(it.weight);
   const sh = $('sheet');
@@ -545,15 +718,25 @@ document.addEventListener('click',e=>{
   let b;
   if($('stage').classList.contains('landed')){ closeStage(); return; }   // tap to close early
   if($('stage').classList.contains('spinning')){ skipNow=true; return; }
+  if(t.closest('[data-fopen]')){ ui.fopen=!ui.fopen; render(); return; }
+  if(t.closest('[data-freset]')){ ui.f=FDEFAULT(); render(); return; }
+  if(b=t.closest('[data-fl]')){ ui.f.locked=b.dataset.fl; render(); return; }
+  if(b=t.closest('[data-fm]')){            // multi-select filter chip; checkbox-like toggle
+    const i0=b.dataset.fm.indexOf(':'), k=b.dataset.fm.slice(0,i0), raw=b.dataset.fm.slice(i0+1);
+    const v = k==='odds' ? +raw : raw, arr=ui.f[k], ix=arr.indexOf(v);
+    if(ix>=0) arr.splice(ix,1); else arr.push(v);
+    render(); return; }
   if(b=t.closest('[data-tab]')){ ui.tab=b.dataset.tab; render(); return; }
   if(b=t.closest('[data-status]')){ ui.status=b.dataset.status; render(); return; }
   if(b=t.closest('[data-pk]')){ const [k,v]=b.dataset.pk.split(':'); ui.pick[k]=v; lastPick=null; render(); return; }
   if(b=t.closest('[data-pm]')){            // multi-select toggle; keep at least one selected
-    const [k,v]=b.dataset.pm.split(':'), arr=ui.pick[k], ix=arr.indexOf(v);
-    if(ix>=0){ if(arr.length>1) arr.splice(ix,1); } else arr.push(v);
+    const s=b.dataset.pm, c=s.indexOf(':'), k=s.slice(0,c), raw=s.slice(c+1);
+    const v = k==='odds' ? +raw : raw, arr=ui.pick[k], ix=arr.indexOf(v);
+    if(ix>=0) arr.splice(ix,1); else arr.push(v);
     lastPick=null; render(); return; }
+  if(t.closest('[data-preset]')){ Object.assign(ui.pick,{kinds:[],pools:[],foci:[],odds:[],plats:[]}); lastPick=null; render(); return; }
   if(b=t.closest('[data-move]')){ e.stopPropagation(); const [id,s]=b.dataset.move.split(':');
-    const it=db.items.find(i=>i.id===id); it.status=s; render(); return; }
+    const it=db.items.find(i=>i.id===id); if(s==='now' && isLocked(it)) return; it.status=s; render(); return; }
   if(t.closest('[data-reroll]')){ roll(); return; }
   if(t.id==='go'){ roll(); return; }
   if(b=t.closest('[data-edit]')){ openSheet(b.dataset.edit); return; }
@@ -561,6 +744,7 @@ document.addEventListener('click',e=>{
 });
 $('fab').onclick=()=>openSheet();
 $('dataBtn').onclick=openBackup;
+document.addEventListener('change',e=>{ if(e.target.id==='sortSel'){ ui.sort=e.target.value; render(); }});
 document.addEventListener('input',e=>{ if(e.target.id==='q'){ ui.q=e.target.value; const pos=e.target.selectionStart; renderList(); const q=$('q'); q.focus(); q.setSelectionRange(pos,pos); store.setItem('backlog.ui',JSON.stringify(ui)); }});
 
 render();
