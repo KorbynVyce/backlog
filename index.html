@@ -51,9 +51,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .toolbar input[type=search]{flex:1;min-width:180px;width:auto}
 .grid{display:flex;flex-direction:column;gap:5px}
 .card{background:var(--panel);border-radius:11px;padding:5px 8px 5px 14px;display:grid;
-  grid-template-columns:minmax(0,1fr) var(--pw,0px) var(--fw,80px) var(--ow,80px) 190px;align-items:center;column-gap:8px;border:1.5px solid transparent}
+  grid-template-columns:minmax(0,1fr) var(--pw,0px) var(--fw,80px) var(--ow,80px) var(--sw,34px) 190px;align-items:center;column-gap:8px;border:1.5px solid transparent}
 .card .info{min-width:0;line-height:1.2}
 .card .badges{display:contents}
+.card .badge.seltag{padding:2px 4px}
 .card .badge{width:100%;text-align:center;font-size:12px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .actions{margin:0;display:block}
 .card .actions button{width:100%;padding:5px 8px;font-size:13.5px;border-radius:8px}
@@ -61,7 +62,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
   color:#ff8aa5;background:#3a1f2c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .sub.lk{color:#ff8aa5}
 @media(max-width:760px){
-  .card{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:5px;padding:7px 10px}
+  .card{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:5px;padding:7px 10px}
   .card .info,.card .actions{grid-column:1/-1}
   .card .badge{width:100%}
 }
@@ -112,8 +113,9 @@ nav button .ic{margin-right:.35em}
 .seg button.lvbtn.on{background:var(--lv);color:#10131f;box-shadow:none}
 .odds-row .bar i.lvf{background:var(--lv)}
 .rv-bar{height:5px;border-radius:3px;background:#ffffff1c;margin:18px auto 0;max-width:320px;overflow:hidden}
-.rv-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c8cff,#ff7ca8);transform-origin:left;animation:drain 5s linear forwards}
+.rv-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c8cff,#ff7ca8);transform-origin:left;animation:drain 2.3s linear forwards}
 @keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.rv-bar i{animation-duration:1.5s}}
 .actions{display:flex;gap:8px;margin-top:2px}
 .actions button{flex:1;background:var(--panel2);padding:9px;border-radius:10px;font-weight:600;font-size:14.5px}
 .actions button.p{background:var(--accent);color:#fff}
@@ -127,12 +129,21 @@ nav button .ic{margin-right:.35em}
 .sheet{background:var(--bg);border:1.5px solid var(--line);border-radius:22px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:20px}
 .sheet h2{margin:0 0 14px;font-size:22px}
 .field{margin-bottom:14px}
-.field>label{display:block;font-size:13px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.field>label,.oddsrow label{display:block;font-size:13px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .seg.full{width:100%}.seg.full button{flex:1}
 .wval{display:flex;align-items:center;gap:12px}
 .wval input[type=range]{flex:1;accent-color:var(--warn);height:34px}
 .wval output{min-width:62px;text-align:right;font-weight:800;font-size:20px;color:var(--warn)}
+.oddsrow{display:flex;gap:10px;align-items:stretch}
+.oddsrow .oddscol{flex:1;min-width:0;display:flex;flex-direction:column}
+.oddsrow .oddscol .seg{flex:1}
+.oddsrow .selcol{display:flex;flex-direction:column}
+.oddsrow .seg button{white-space:nowrap;padding:8px 2px;font-size:13px}
+.oddsrow .selcol input{flex:1;box-sizing:border-box;padding:0 4px}
+.oddsrow .selcol{width:84px;flex:0 0 auto}
+
+.oddsrow .selcol input{text-align:center}
 .hint{font-size:13px;color:var(--dim);margin-top:4px}
 .sheetbtns{display:flex;gap:10px;margin-top:8px}
 .sheetbtns button{flex:1;padding:13px;border-radius:12px;font-weight:700;background:var(--panel2)}
@@ -151,8 +162,12 @@ nav button .ic{margin-right:.35em}
 .result .odds{font-weight:700;margin-top:8px}
 .result .actions{max-width:420px;margin:16px auto 0}
 .odds-list{display:flex;flex-direction:column;gap:6px}
-.odds-row{display:grid;grid-template-columns:1fr 70px;gap:10px;align-items:center;font-size:15px}
-.odds-row .bar{height:6px;border-radius:4px;background:var(--panel2);margin-top:4px;overflow:hidden}
+.odds-row{display:grid;grid-template-columns:minmax(0,1fr) var(--ow,80px) var(--sw,34px) 56px;column-gap:8px;row-gap:0;align-items:center;font-size:15px}
+.odds-row .ot{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odds-row .badge{width:100%;text-align:center;font-size:12px;padding:2px 6px;overflow:hidden;white-space:nowrap}
+.odds-row .badge.seltag{padding:2px 4px}
+.odds-row .pc{grid-column:4;grid-row:1/3}
+.odds-row .bar{grid-column:1/4;grid-row:2;height:6px;border-radius:4px;background:var(--panel2);margin-top:4px;overflow:hidden}
 .odds-row .bar{position:relative}
 .odds-row .bar i{position:absolute;top:0;bottom:0;display:block;background:var(--accent)}
 .odds-row .pc{text-align:right;color:var(--dim);font-weight:700}
@@ -315,10 +330,31 @@ function wouldLoop(id, candId){
   while(cur && n++<100){ if(cur.id===id) return true; cur=depOf(cur); }
   return false;
 }
+/* ---------- Selected Count ---------- */
+const SELECT_BOOST = 10;   // the pool's highest Selected Count gets this multiple of its normal odds
+const selN = i=>Math.max(0, Math.floor(+i.selected||0));
+const maxSel = ()=>db.items.reduce((m,i)=>Math.max(m,selN(i)),0);
+let curMaxSel = 0;
+// purple (0) -> magenta -> red (highest count)
+const SEL_STOPS=[[167,139,250],[94,194,255],[78,216,160],[255,193,94],[255,107,107]];   // same five colors as the odds levels
+const selColor = n=>{ const t=curMaxSel>0?Math.min(1,n/curMaxSel):0, x=t*(SEL_STOPS.length-1), k=Math.min(SEL_STOPS.length-2,Math.floor(x)), f=x-k;
+  return "rgb("+[0,1,2].map(c=>Math.round(SEL_STOPS[k][c]+(SEL_STOPS[k+1][c]-SEL_STOPS[k][c])*f)).join(",")+")"; };
+const selTag = i=>`<span class="badge lvb seltag" style="--lv:${selColor(selN(i))}" title="Selected ${selN(i)} time${selN(i)===1?'':'s'}">+${selN(i)}</span>`;
+// Effective odds for every entry in a pool = its odds level x a rank boost. Entries are ranked by
+// Selected Count (equal counts share a rank): lowest rank x1, highest rank x SELECT_BOOST.
+function poolWeights(pool){
+  const vals=[...new Set(pool.map(selN))].sort((a,b)=>a-b), m=new Map();
+  pool.forEach(i=>{
+    const f = vals.length>1 ? vals.indexOf(selN(i))/(vals.length-1) : 0;
+    m.set(i.id, i.weight*(1+f*(SELECT_BOOST-1)));
+  });
+  return m;
+}
 function weightedPick(list){
-  const total = list.reduce((s,i)=>s+i.weight,0);
+  const W = poolWeights(list);
+  const total = list.reduce((s,i)=>s+W.get(i.id),0);
   let r = Math.random()*total;
-  for(const i of list){ r-=i.weight; if(r<0) return i; }
+  for(const i of list){ r-=W.get(i.id); if(r<0) return i; }
   return list[list.length-1];
 }
 
@@ -382,8 +418,10 @@ function renderFlow(){
 const KIND_ORDER = ['game','tv','movie'];
 const SORTS = {
   'odds-desc':['Odds: high → low',(a,b)=>b.weight-a.weight],
+  'selected':['# Selected: high → low',(a,b)=>selN(b)-selN(a)],
   'title-asc':['Title: A → Z',(a,b)=>a.title.localeCompare(b.title)],
   'new':['Newest added',(a,b)=>(b.added||0)-(a.added||0)],
+  'modified':['Latest modified',(a,b)=>(b.modified||b.added||0)-(a.modified||a.added||0)],
   'focus':['Focused first',(a,b)=>(b.focused?1:0)-(a.focused?1:0)],
   'focus-last':['Focused last',(a,b)=>(a.focused?1:0)-(b.focused?1:0)],
   'type':['Type',(a,b)=>KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind)],
@@ -441,10 +479,12 @@ function tw(text){
 function tagVars(items){
   const plats = items.map(i=>i.platform).filter(Boolean);
   const pw = plats.length ? Math.min(180, Math.max(...plats.map(tw))) : 0;
-  return `--pw:${pw}px;--fw:${tw('Unfocused')}px;--ow:${tw('Very High')}px`;
+  const topSel = Math.max(0,...items.map(selN));
+  return `--pw:${pw}px;--fw:${tw('Unfocused')}px;--ow:${tw('Very High')}px;--sw:${tw('+'+topSel)}px`;
 }
 
 function renderList(){
+  curMaxSel = maxSel();
   const kind = ui.tab;
   const scope = kind==='all' ? db.items : db.items.filter(i=>i.kind===kind);
   const q = ui.q.trim().toLowerCase();
@@ -468,6 +508,12 @@ function renderList(){
       :`<div class="empty">${fc||q?'No entries match the current filters.':kind==='all'?'Nothing here yet. Tap + to add something.':`Nothing here yet. Tap + to add a ${KIND1[kind].toLowerCase()}.`}</div>`}`;
 }
 
+// Change an entry's status, stamping when it was modified and when it was marked Done.
+function setStatus(it,s){
+  it.status=s; it.modified=Date.now();
+  if(s==='done') it.doneAt=Date.now(); else delete it.doneAt;
+}
+const fmtDate = t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
 function startLabel(kind){ return icon('play')+(NOWLABEL[kind]==='Playing'?'Start playing':'Start watching'); }
 function card(i){
   const next = i.status==='backlog' ? ['now', startLabel(i.kind)]
@@ -478,11 +524,12 @@ function card(i){
   const needs=lk?`${icon('lock')}Needs: ${esc(depOf(i).title)}`:'';
   return `<div class="card" data-edit="${i.id}">
     <div class="info"><div class="t">${ui.tab==='all'?kindIcon(i.kind):''}${esc(i.title)}${ui.status==='all'?`<span class="stag" style="color:${STATUS_COL[i.status]};box-shadow:inset 0 0 0 1.5px ${STATUS_COL[i.status]}">${statusLabel(i.kind,i.status)}</span>`:''}</div>
-    ${i.note?`<div class="sub">${esc(i.note)}</div>`:''}${lk&&!startLocked?`<div class="sub lk">${needs}</div>`:''}</div>
+    ${i.note?`<div class="sub">${esc(i.note)}</div>`:''}${i.status==='done'&&i.doneAt?`<div class="sub">Done ${fmtDate(i.doneAt)}</div>`:''}${lk&&!startLocked?`<div class="sub lk">${needs}</div>`:''}</div>
     <div class="badges">
       ${i.platform?`<span class="badge" title="${esc(i.platform)}">${esc(i.platform)}</span>`:'<span></span>'}
       <span class="badge ${i.focused?'f':'u'}">${i.focused?'Focused':'Unfocused'}</span>
       <span class="badge lvb ${lvClass(i.weight)}">${levelName(i.weight)}</span>
+      ${selTag(i)}
     </div>
     <div class="actions">
       ${startLocked?`<div class="lockbox" title="${esc(depOf(i).title)}">${needs}</div>`
@@ -492,10 +539,12 @@ function card(i){
 }
 
 function renderPick(){
+  curMaxSel = maxSel();
   const p = ui.pick;
   const pool = poolFor(p);
-  const total = pool.reduce((s,i)=>s+i.weight,0);
-  const sorted = [...pool].sort((a,b)=>b.weight-a.weight || a.title.localeCompare(b.title));
+  const W = poolWeights(pool);                       // odds level x Selected Count rank boost
+  const total = pool.reduce((s,i)=>s+W.get(i.id),0);
+  const sorted = [...pool].sort((a,b)=>W.get(b.id)-W.get(a.id) || a.title.localeCompare(b.title));
   let cum = 0;   // share of the bar already used by entries above, measured from the right edge
   // Same filter panel as the list tabs (minus "Locked": locked entries are never picked).
   const multi = (key,opts)=>`<div class="seg">${opts.map(([v,l,c])=>
@@ -513,26 +562,31 @@ function renderPick(){
     <button class="go" id="go" ${pool.length?'':'disabled'}>${icon('dice')}${pool.length?`Pick for me (${pool.length} in pool)`:'Nothing in this pool'}</button>
     <div id="result">${resultHTML()}</div>
     ${pool.length?`<div class="panel"><div class="field"><label>Odds in this pool</label>
-      <div class="odds-list">${sorted.map(i=>{const c=i.weight/total*100, from=cum; cum+=c; return `<div class="odds-row ${lvClass(i.weight)}">
-        <div>${esc(i.title)} <span class="badge lvb">${levelName(i.weight)}</span><div class="bar"><i class="lvf" style="right:${from}%;width:max(${c}%,3px)"></i></div></div>
+      <div class="odds-list" style="--ow:${tw("Very High")}px;--sw:${tw("+"+Math.max(0,...pool.map(selN)))}px">${sorted.map(i=>{const c=W.get(i.id)/total*100, from=cum; cum+=c;
+        const odp=i.weight/W.get(i.id)*100;   // share of this bar that comes from the Odds level; the rest is from # Selected
+        const fill=odp>=99.9?'var(--lv)':`linear-gradient(to right,var(--lv) calc(${odp}% - 1px),var(--panel) calc(${odp}% - 1px),var(--panel) calc(${odp}% + 1px),${selColor(selN(i))} calc(${odp}% + 1px))`;
+        return `<div class="odds-row ${lvClass(i.weight)}">
+        <div class="ot">${esc(i.title)}</div><span class="badge lvb">${levelName(i.weight)}</span>${selTag(i)}<div class="bar"><i class="lvf" style="right:${from}%;width:max(${c}%,3px);background:${fill}"></i></div>
         <div class="pc">${pct(c)}%</div></div>`}).join('')}</div></div></div>`:''}
   </div>`;
 }
 
 function chanceOf(item){
-  const pool=poolFor(ui.pick), total=pool.reduce((s,i)=>s+i.weight,0);
-  return pool.includes(item) && total ? item.weight/total*100 : null;
+  const pool=poolFor(ui.pick), W=poolWeights(pool), total=pool.reduce((s,i)=>s+W.get(i.id),0);
+  return pool.includes(item) && total ? W.get(item.id)/total*100 : null;
 }
+let pickCounted = false, lastChance = null;   // has this pick been counted yet? / its chance when picked
 function resultHTML(){
   const item = lastPick && db.items.includes(lastPick) ? lastPick : null;
   if(!item) return '';
-  const c = chanceOf(item);
+  curMaxSel = maxSel();
+  const c = lastChance;
   const next = item.status==='backlog' ? `<button class="p" data-move="${item.id}:now">${startLabel(item.kind)}</button>`:'';
   return `<div class="result">
     <div class="kind">${kindIcon(item.kind)}${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)} · ${item.focused?'Focused':'Unfocused'}</div>
     <div class="big">${esc(item.title)}</div>
     <div class="odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
-    <div class="actions">${next}<button data-reroll="1">${icon('dice')}Spin again</button></div>
+    <div class="actions">${next}${pickCounted?'':`<button class="p" data-plus1="${item.id}">+1 Selected</button>`}<button data-reroll="1">${icon('dice')}Spin again</button></div>
   </div>`;
 }
 
@@ -605,10 +659,10 @@ function openStage(pool, winner){
     stage.classList.remove('spinning'); stage.classList.add('landed');
     $('st-hint').style.visibility='hidden';
     $('st-title').innerHTML=icon('sparkles')+'Tonight, it\'s…';
-    lastPick = winner; spinning = false;
+    lastPick = winner; spinning = false; pickCounted = false; lastChance = chanceOf(winner);
     if(!reduced) confetti(gen);
     setTimeout(()=>{ if(gen===stageGen) $('reveal').innerHTML = revealHTML(winner); }, reduced?0:450);
-    setTimeout(()=>{ if(gen===stageGen) closeStage(); }, reduced?3000:5500);   // auto-close back to the Pick tab
+    setTimeout(()=>{ if(gen===stageGen) closeStage(); }, reduced?1500:2750);   // auto-close back to the Pick tab
   }
   requestAnimationFrame(frame);
 }
@@ -698,10 +752,12 @@ function openSheet(id, prefill){
     <div class="field"><label>Focus</label><div class="seg full" id="f-focus">
       <button data-v="1" class="${it.focused?'on':''}">Focused</button>
       <button data-v="0" class="${!it.focused?'on':''}">Unfocused</button></div></div>
-    <div class="field"><label>Odds modifier</label>
-      <div class="seg full small" id="f-w">${LEVELS.map(([n,v])=>
-        `<button data-v="${v}" class="lvbtn lv${LEVELS.findIndex(l=>l[1]===v)} ${it.weight===v?'on':''}">${n}</button>`).join('')}</div>
-      <div class="hint">Medium is normal. High is twice as likely as Medium and Very High is four times; Low and Very Low are half and a quarter.</div></div>
+    <div class="field"><div class="oddsrow">
+      <div class="oddscol"><label>Odds modifier</label>
+        <div class="seg full small" id="f-w">${LEVELS.map(([n,v])=>
+          `<button data-v="${v}" class="lvbtn lv${LEVELS.findIndex(l=>l[1]===v)} ${it.weight===v?'on':''}">${n}</button>`).join('')}</div></div>
+      <div class="selcol"><label for="f-sel"># Selected</label><input type="number" id="f-sel" min="0" step="1" inputmode="numeric" value="${Math.max(0,Math.floor(+it.selected||0))}"></div></div>
+      <div class="hint">Medium is normal. High is twice as likely as Medium and Very High is four times; Low and Very Low are half and a quarter. A higher # Selected raises odds further.</div></div>
     <div class="field"><label>Requires (must be Done first)</label>
       <select id="f-dep"><option value="">None</option>${depOptions(id,it.dep)}</select>
       <div class="hint">This entry won't come up in random picks until the one above is marked Done.</div></div>
@@ -733,16 +789,21 @@ function openSheet(id, prefill){
     const title=$('f-title').value.trim();
     if(!title){ $('f-title').focus(); return null; }
     it.dep=$('f-dep').value||''; it.title=title; it.platform=$('f-plat').value.trim(); it.note=$('f-note').value.trim();
+    it.selected=Math.max(0,Math.floor(+$("f-sel").value||0));
+    const prev = isNew ? null : db.items.find(i=>i.id===id);
+    it.modified = Date.now();
+    if(it.status==='done'){ it.doneAt = prev && prev.status==='done' ? (prev.doneAt||undefined) : Date.now(); }
+    else delete it.doneAt;
     if(isNew){ it.id=uid(); it.added=Date.now(); db.items.push(it); }
-    else { const idx=db.items.findIndex(i=>i.id===id); db.items[idx]={...db.items[idx],...it}; }
+    else { const idx=db.items.findIndex(i=>i.id===id); const merged={...db.items[idx],...it}; if(it.doneAt===undefined) delete merged.doneAt; db.items[idx]=merged; }
     return it;
   }
   $('f-save').onclick=()=>{ if(commit()){ closeSheet(); render(); } };
   if(isNew) $('f-next').onclick=()=>{
     const saved=commit(); if(!saved) return;
     render();
-    const {id:_id, added:_added, ...rest} = saved;          // same data, new entry
-    openSheet(null, {...rest, title:nextTitle(saved.title), dep:saved.id});
+    const {id:_id, added:_added, modified:_m, doneAt:_d, ...rest} = saved;         // same data, new entry (Selected Count starts over)
+    openSheet(null, {...rest, selected:0, title:nextTitle(saved.title), dep:saved.id});
   };
   if(!isNew) $('f-del').onclick=()=>{
     if(confirm(`Delete "${it.title}"?`)){ db.items=db.items.filter(i=>i.id!==id); closeSheet(); render(); }
@@ -806,7 +867,11 @@ document.addEventListener('click',e=>{
     lastPick=null; render(); return; }
   if(t.closest('[data-preset]')){ Object.assign(ui.pick,{kinds:[],pools:[],foci:[],odds:[],plats:[]}); lastPick=null; render(); return; }
   if(b=t.closest('[data-move]')){ e.stopPropagation(); const [id,s]=b.dataset.move.split(':');
-    const it=db.items.find(i=>i.id===id); if(s==='now' && isLocked(it)) return; it.status=s; render(); return; }
+    const it=db.items.find(i=>i.id===id); if(s==='now' && isLocked(it)) return; setStatus(it,s); render(); return; }
+  if(b=t.closest('[data-plus1]')){            // count this pick once; the button then goes away
+    const it=db.items.find(i=>i.id===b.dataset.plus1);
+    if(it && !pickCounted){ it.selected=selN(it)+1; it.modified=Date.now(); pickCounted=true; }
+    render(); return; }
   if(t.closest('[data-reroll]')){ roll(); return; }
   if(t.id==='go'){ roll(); return; }
   if(b=t.closest('[data-edit]')){ openSheet(b.dataset.edit); return; }
