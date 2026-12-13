@@ -126,7 +126,7 @@ nav button .ic{margin-right:.35em}
 /* modal */
 .scrim{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 .scrim.open{display:flex}
-.sheet{background:var(--bg);border:1.5px solid var(--line);border-radius:22px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:20px}
+.sheet{background:var(--bg);border:1.5px solid var(--line);border-radius:22px;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;padding:20px}
 .sheet h2{margin:0 0 14px;font-size:22px}
 .field{margin-bottom:14px}
 .field>label,.oddsrow label{display:block;font-size:13px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
@@ -135,13 +135,21 @@ nav button .ic{margin-right:.35em}
 .wval{display:flex;align-items:center;gap:12px}
 .wval input[type=range]{flex:1;accent-color:var(--warn);height:34px}
 .wval output{min-width:62px;text-align:right;font-weight:800;font-size:20px;color:var(--warn)}
+.pnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pnrow .field{min-width:0}
+.pnrow label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oddsrow{display:flex;gap:10px;align-items:stretch}
 .oddsrow .oddscol{flex:1;min-width:0;display:flex;flex-direction:column}
 .oddsrow .oddscol .seg{flex:1}
 .oddsrow .selcol{display:flex;flex-direction:column}
 .oddsrow .seg button{white-space:nowrap;padding:8px 2px;font-size:13px}
 .oddsrow .selcol input{flex:1;box-sizing:border-box;padding:0 4px}
-.oddsrow .selcol{width:84px;flex:0 0 auto}
+.oddsrow .selcol{width:136px;flex:0 0 auto}
+.oddsrow label{white-space:nowrap}
+.stepper{display:flex;flex:1;gap:4px;align-items:stretch}
+.stepper input{flex:1;min-width:0;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stepper button{flex:0 0 34px;border-radius:10px;background:var(--panel2);font-size:20px;font-weight:700;line-height:1;padding:0}
 
 .oddsrow .selcol input{text-align:center}
 .hint{font-size:13px;color:var(--dim);margin-top:4px}
@@ -756,14 +764,14 @@ function openSheet(id, prefill){
       <div class="oddscol"><label>Odds modifier</label>
         <div class="seg full small" id="f-w">${LEVELS.map(([n,v])=>
           `<button data-v="${v}" class="lvbtn lv${LEVELS.findIndex(l=>l[1]===v)} ${it.weight===v?'on':''}">${n}</button>`).join('')}</div></div>
-      <div class="selcol"><label for="f-sel"># Selected</label><input type="number" id="f-sel" min="0" step="1" inputmode="numeric" value="${Math.max(0,Math.floor(+it.selected||0))}"></div></div>
+      <div class="selcol"><label for="f-sel"># Selected</label><div class="stepper"><button type="button" id="f-selm" aria-label="Decrease">−</button><input type="number" id="f-sel" min="0" step="1" inputmode="numeric" value="${Math.max(0,Math.floor(+it.selected||0))}"><button type="button" id="f-selp" aria-label="Increase">+</button></div></div></div>
       <div class="hint">Medium is normal. High is twice as likely as Medium and Very High is four times; Low and Very Low are half and a quarter. A higher # Selected raises odds further.</div></div>
     <div class="field"><label>Requires (must be Done first)</label>
       <select id="f-dep"><option value="">None</option>${depOptions(id,it.dep)}</select>
       <div class="hint">This entry won't come up in random picks until the one above is marked Done.</div></div>
-    <div class="field"><label id="f-pl"></label><input type="text" id="f-plat" value="${esc(it.platform)}" list="plat-list" autocomplete="off" autocapitalize="words">
+    <div class="pnrow"><div class="field"><label id="f-pl"></label><input type="text" id="f-plat" value="${esc(it.platform)}" list="plat-list" autocomplete="off" autocapitalize="words">
       <datalist id="plat-list">${platformSuggestions().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div>
-    <div class="field"><label>Notes (optional)</label><input type="text" id="f-note" value="${esc(it.note)}" placeholder="e.g. season 2, ep 4"></div>
+    <div class="field"><label>Notes (optional)</label><input type="text" id="f-note" value="${esc(it.note)}" placeholder="e.g. season 2, ep 4"></div></div>
     <div class="sheetbtns">
       ${isNew?'':'<button class="del" id="f-del">Delete</button>'}
       <button id="f-cancel">Cancel</button>
@@ -784,6 +792,8 @@ function openSheet(id, prefill){
   segs('f-status',v=>it.status=v);
   segs('f-focus',v=>it.focused=v==='1');
   segs('f-w',v=>it.weight=+v);
+  const bump=d=>{ const e=$("f-sel"); e.value=Math.max(0,Math.floor(+e.value||0)+d); };
+  $("f-selm").onclick=()=>bump(-1); $("f-selp").onclick=()=>bump(1);
   $('f-cancel').onclick=closeSheet;
   function commit(){
     const title=$('f-title').value.trim();
