@@ -176,16 +176,15 @@ nav button .ic{margin-right:.35em}
 .result .kind{color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:13px;margin-bottom:6px}
 .result .odds{font-weight:700;margin-top:8px}
 .result .actions{max-width:420px;margin:16px auto 0}
-.odds-list{display:flex;flex-direction:column;gap:6px}
-.odds-row{display:grid;grid-template-columns:minmax(0,1fr) var(--ow,80px) var(--sw,34px) 56px;column-gap:8px;row-gap:0;align-items:center;font-size:15px}
+.odds-list{display:grid;grid-template-columns:fit-content(38%) minmax(0,1fr) 56px var(--ow,80px) var(--sw,34px);column-gap:10px;row-gap:9px;align-items:center;font-size:15px}
+.odds-row{display:contents}   /* rows share one set of columns, so titles, bars, percentages and tags all line up */
 .odds-row .ot{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.odds-row .badge{width:100%;text-align:center;font-size:12px;padding:2px 6px;overflow:hidden;white-space:nowrap}
-.odds-row .badge.seltag{padding:2px 4px}
-.odds-row .pc{grid-column:4;grid-row:1/3}
-.odds-row .bar{grid-column:1/4;grid-row:2;height:6px;border-radius:4px;background:var(--panel2);margin-top:4px;overflow:hidden}
-.odds-row .bar{position:relative}
+.odds-row .bar{grid-column:2;height:6px;border-radius:4px;background:var(--panel2);overflow:hidden;position:relative}
 .odds-row .bar i{position:absolute;top:0;bottom:0;display:block;background:var(--accent)}
-.odds-row .pc{text-align:right;color:var(--dim);font-weight:700}
+.odds-row .pc{grid-column:3;text-align:right;color:var(--dim);font-weight:700}
+.odds-row .badge{width:100%;text-align:center;font-size:12px;padding:2px 6px;overflow:hidden;white-space:nowrap}
+.odds-row .badge.lvb:not(.seltag){grid-column:4}
+.odds-row .badge.seltag{grid-column:5;padding:2px 4px}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--panel2);padding:12px 18px;border-radius:12px;z-index:20;display:none}
 .tiny{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
 /* pick stage */
@@ -608,13 +607,13 @@ function renderPick(){
     <div id="result">${resultHTML()}</div>
     ${pool.length?`<div class="panel"><div class="field"><label>Odds in this pool</label>
       <div class="odds-list" style="--ow:${tw("Very High")}px;--sw:${tw("+"+Math.max(0,...pool.map(selN)))}px">${sorted.map((i,ix)=>{const c=W.get(i.id)/total*100, from=cum; cum+=c;
-        if(i.virtual) return `<div class="odds-row"><div class="ot">${esc(i.title)}</div><span></span><span></span><div class="bar"><i class="lvf" style="right:${from}%;width:max(${c}%,3px);background:var(--accent)"></i></div>
+        if(i.virtual) return `<div class="odds-row"><div class="ot">${esc(i.title)}</div><div class="bar"><i class="lvf" style="right:${from}%;width:max(${c}%,3px);background:var(--accent)"></i></div>
         <div class="pc">${PCS[ix]}%</div></div>`;
         const odp=i.weight/W.get(i.id)*100;   // share of this bar that comes from the Odds level; the rest is from # Selected
         const fill=odp>=99.9?'var(--lv)':`linear-gradient(to right,var(--lv) calc(${odp}% - 1px),var(--panel) calc(${odp}% - 1px),var(--panel) calc(${odp}% + 1px),${selColor(selN(i))} calc(${odp}% + 1px))`;
         return `<div class="odds-row ${lvClass(i.weight)}">
-        <div class="ot">${esc(i.title)}</div><span class="badge lvb">${levelName(i.weight)}</span>${selTag(i)}<div class="bar"><i class="lvf" style="right:${from}%;width:max(${c}%,3px);background:${fill}"></i></div>
-        <div class="pc">${PCS[ix]}%</div></div>`}).join('')}</div></div></div>`:''}
+        <div class="ot">${esc(i.title)}</div><div class="bar"><i class="lvf" style="right:${from}%;width:max(${c}%,3px);background:${fill}"></i></div>
+        <div class="pc">${PCS[ix]}%</div><span class="badge lvb">${levelName(i.weight)}</span>${selTag(i)}</div>`}).join('')}</div></div></div>`:''}
   </div>`;
 }
 
