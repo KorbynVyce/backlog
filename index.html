@@ -158,11 +158,18 @@ nav button .ic{margin-right:.35em}
 .sheetbtns .save{background:var(--accent);color:#fff}
 .sheetbtns .del{background:#4a2030;color:#ff8aa5;flex:0 0 auto;padding:13px 18px}
 /* pick */
-.pickwrap{max-width:900px;margin:0 auto}
+.pickwrap{width:100%}
 .panel{background:var(--panel);border-radius:18px;padding:16px;margin-bottom:14px}
 .panel .field:last-child{margin-bottom:0}
-.go{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:22px;font-weight:800;padding:18px;border-radius:18px;margin-bottom:14px}
+.go{width:100%;background:var(--accent);color:#fff;font-size:20px;font-weight:700;padding:15px;border-radius:14px;margin-bottom:14px;letter-spacing:.2px}
+.go:active:not(:disabled){filter:brightness(.92)}
 .go:disabled{opacity:.4}
+.results{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:10px;margin-bottom:10px}
+.results .result{margin-bottom:0;padding:18px 12px;display:flex;flex-direction:column;justify-content:center}
+.results .result .big{font-size:24px}.results .result.s2 .big{font-size:30px}.results .result.s3 .big{font-size:36px}
+.results[style*="--cols:1"] .result .big{font-size:34px}
+.results .result .actions{width:100%;display:flex;flex-direction:column;gap:8px}
+.again{margin-bottom:14px}.again button{width:100%;padding:12px;border-radius:12px;font-weight:700;background:var(--panel2)}
 .result{background:var(--panel);border:2px solid var(--accent);border-radius:22px;padding:26px 20px;text-align:center;margin-bottom:14px}
 .result.spin{border-color:var(--line)}
 .result .big{font-size:34px;font-weight:800;letter-spacing:-.5px;word-break:break-word}
@@ -194,10 +201,15 @@ nav button .ic{margin-right:.35em}
 @keyframes stIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .st-inner{position:relative;z-index:2;width:min(620px,100%);text-align:center}
+.st-inner.wide{width:min(960px,100%)}
+.reels{display:flex;gap:12px}
+.reels:not(.n1) .rrow{font-size:21px;gap:8px;padding:0 12px}
+.reels:not(.n1) .rrow .re .ki{width:24px;height:24px}
+.reels:not(.n1) .reel{border-radius:20px}
 .st-title{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-bottom:18px;min-height:38px}
 .stage.spinning .st-title{animation:blink 0.9s ease-in-out infinite}
 @keyframes blink{50%{opacity:.45}}
-.reel{position:relative;height:288px;overflow:hidden;border-radius:26px;background:#0a0d1acc;
+.reel{position:relative;flex:1;min-width:0;height:288px;overflow:hidden;border-radius:26px;background:#0a0d1acc;
   border:2px solid #ffffff22;box-shadow:0 20px 60px #000a;
   -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);
   mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
@@ -214,15 +226,18 @@ nav button .ic{margin-right:.35em}
 @keyframes winpop{0%{transform:scale(1)}60%{transform:scale(1.22)}100%{transform:scale(1.12)}}
 .mark{position:absolute;left:10px;right:10px;top:96px;height:96px;border-radius:20px;border:3px solid #ff7ca8;pointer-events:none;
   box-shadow:0 0 22px #ff7ca899,inset 0 0 22px #ff7ca833}
-.stage.spinning .mark{animation:pulse .6s ease-in-out infinite alternate}
+.stage.spinning .reel:not(.done) .mark{animation:pulse .6s ease-in-out infinite alternate}
 @keyframes pulse{from{box-shadow:0 0 12px #ff7ca866,inset 0 0 12px #ff7ca822}to{box-shadow:0 0 34px #7c8cffcc,inset 0 0 26px #7c8cff44;border-color:#7c8cff}}
-.stage.landed .mark{border-color:#ffc15e;box-shadow:0 0 44px #ffc15ecc,inset 0 0 30px #ffc15e55;animation:flash .9s ease-out}
+.reel.done .mark{border-color:#ffc15e;box-shadow:0 0 44px #ffc15ecc,inset 0 0 30px #ffc15e55;animation:flash .9s ease-out}
 @keyframes flash{0%{box-shadow:0 0 90px 30px #fff,inset 0 0 60px #fff}100%{}}
-.stage.landed .reel{animation:shake .5s}
+.reel.done{animation:shake .5s}
 @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .st-hint{color:var(--dim);margin-top:14px;font-size:14px}
 .reveal{min-height:190px}
-.rv-card{margin-top:18px;animation:rise .5s cubic-bezier(.2,1.2,.4,1)}
+.rvgrid{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:12px;margin-top:18px}
+.rv-card{animation:rise .5s cubic-bezier(.2,1.2,.4,1);background:#0a0d1acc;border:2px solid #ffffff22;border-radius:18px;padding:14px 10px}
+.rvgrid:not([style*="--cols:1"]) .rv-title{font-size:24px}
+.rv-card.s2 .rv-title{font-size:30px}.rv-card.s3 .rv-title{font-size:36px}
 @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
 .rv-kind{color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:1px;font-size:13px}
 .rv-title{font-size:38px;font-weight:800;letter-spacing:-.5px;margin:6px 0 2px;word-break:break-word}
@@ -454,6 +469,8 @@ const SORTS = {
   'type':['Type',(a,b)=>KIND_ORDER.indexOf(a.kind)-KIND_ORDER.indexOf(b.kind)],
   'plat':['Platform',(a,b)=>(!a.platform)-(!b.platform) || (a.platform||'').localeCompare(b.platform||'')]
 };
+// Every sort: chosen sort, then Odds (Very High first), then # Selected (high first), then Title A-Z.
+const sortCmp = (a,b)=>SORTS[ui.sort][1](a,b) || b.weight-a.weight || selN(b)-selN(a) || a.title.localeCompare(b.title);
 if(!SORTS[ui.sort]) ui.sort='odds-desc';
 // An empty selection means "no restriction" (show all).
 const FDEFAULT = ()=>({locked:'all', foci:[], odds:[], plats:[], kinds:[]});
@@ -519,7 +536,7 @@ function renderList(){
   const cnt = s=>base.filter(i=>i.status===s).length;
   if(ui.status!=='all' && !STATUS[ui.status]) ui.status='all';
   const items = base.filter(i=>ui.status==='all' || i.status===ui.status)
-    .sort((a,b)=>SORTS[ui.sort][1](a,b) || a.title.localeCompare(b.title));
+    .sort(sortCmp);
   const fc = filterCount();
   $('main').innerHTML = `
     <div class="toolbar">
@@ -601,43 +618,56 @@ function renderPick(){
   </div>`;
 }
 
+/* ---------- results (3 independent slot lanes; repeats merge and take proportionally more room) ---------- */
 function chanceOf(item,pool){
   pool = pool || pickPool(ui.pick); const W=poolWeights(pool), total=pool.reduce((s,i)=>s+W.get(i.id),0);
   return pool.includes(item) && total ? W.get(item.id)/total*100 : null;
 }
-let pickCounted = false, lastChance = null;   // has this pick been counted yet? / its chance when picked
+const LANES = 3;
+// winners: one entry per lane, in lane order. Equal entries merge into one group with a count.
+function makeResults(winners,pool,main){
+  const groups=[];
+  winners.forEach(w=>{ const g=groups.find(x=>x.item===w); if(g) g.count++; else groups.push({item:w,count:1,chance:chanceOf(w,pool)}); });
+  return {groups, lanes:winners.length, main, counted:new Set()};
+}
 function resultHTML(){
-  const item = lastPick && (lastPick.virtual || db.items.includes(lastPick)) ? lastPick : null;
-  if(!item) return '';
+  const R = lastPick; if(!R) return '';
+  const groups = R.groups.filter(g=>g.item.virtual || db.items.includes(g.item));
+  if(!groups.length) return '';
   curMaxSel = maxSel();
-  const live = pickPool(ui.pick).includes(item) ? chanceOf(item) : null;
-  const c = live!==null ? live : lastChance;
-  if(item.virtual) return `<div class="result">
-    <div class="kind">${icon('plus')}Backlog</div>
-    <div class="big">${esc(item.title)}</div>
-    <div class="odds">${c!==null?`${pct(c)}% chance`:''}</div>
-    <div class="actions"><button class="p" data-fromblog="1">Pick from Backlog</button><button data-reroll="1">${icon('dice')}Spin again</button></div>
-  </div>`;
-  const next = item.status==='backlog' ? `<button class="p" data-move="${item.id}:now">${startLabel(item.kind)}</button>`:'';
-  return `<div class="result">
-    <div class="kind">${kindIcon(item.kind)}${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)} · ${item.focused?'Focused':'Unfocused'}</div>
-    <div class="big">${esc(item.title)}</div>
-    <div class="odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
-    <div class="actions">${next}${pickCounted?'':`<button class="p" data-plus1="${item.id}">+1 Selected</button>`}<button data-reroll="1">${icon('dice')}Spin again</button></div>
-  </div>`;
+  const cur = pickPool(ui.pick);
+  const card = g=>{
+    const item=g.item, n=g.count;
+    const c = R.main && cur.includes(item) ? chanceOf(item) : g.chance;      // keep chances current after edits
+    const times = n>1 ? ` · ${n}× in a row` : '';
+    if(item.virtual) return `<div class="result s${n}" style="grid-column:span ${n}">
+      <div class="kind">${icon('plus')}Backlog${times}</div>
+      <div class="big">${esc(item.title)}</div>
+      <div class="odds">${c!==null?`${pct(c)}% chance`:''}</div>
+      <div class="actions"><button class="p" data-fromblog="${n}">Pick ${n>1?n+' ':''}from Backlog</button></div></div>`;
+    const start = item.status==='backlog' ? `<button class="p" data-move="${item.id}:now">${startLabel(item.kind)}</button>`:'';
+    const plus = R.counted.has(item.id) ? '' : `<button class="p" data-plus1="${item.id}">+1 Selected</button>`;
+    return `<div class="result s${n}" style="grid-column:span ${n}">
+      <div class="kind">${kindIcon(item.kind)}${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)} · ${item.focused?'Focused':'Unfocused'}${times}</div>
+      <div class="big">${esc(item.title)}</div>
+      <div class="odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
+      <div class="actions">${start}${plus}</div></div>`;
+  };
+  return `<div class="results" style="--cols:${R.lanes}">${groups.map(card).join('')}</div>
+    <div class="again"><button data-reroll="1">${icon('dice')}Spin again</button></div>`;
 }
 
 /* ---------- the big pick experience ---------- */
 const ROW = 96;
-let stageGen = 0, stageWinner = null, skipNow = null;
+let stageGen = 0, skipNow = null;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 (function buildStage(){
   const s=document.createElement('div'); s.className='stage'; s.id='stage';
   s.innerHTML=`<canvas id="fx"></canvas>
-    <div class="st-inner">
+    <div class="st-inner" id="st-inner">
       <div class="st-title" id="st-title"></div>
-      <div class="reel" id="reel"><div class="track" id="track"></div><div class="mark"></div></div>
+      <div class="reels" id="reels"></div>
       <div class="st-hint" id="st-hint">Tap to skip</div>
       <div class="reveal" id="reveal"></div>
     </div>`;
@@ -647,75 +677,83 @@ function roll(){
   if(spinning) return;
   const pool = pickPool(ui.pick);
   if(!pool.length) return;
-  openStage(pool, weightedPick(pool));
+  openStage(Array.from({length:LANES},()=>({pool, winner:weightedPick(pool)})), true);
 }
 
-function openStage(pool, winner){
-  spinning = true; stageWinner = winner; skipNow = null;
+// lanes: [{pool, winner}] - each lane spins on its own and may land on the same entry as another.
+function openStage(lanes, main){
+  spinning = true; skipNow = null;
   const gen = ++stageGen;
-  
-  const N = 40 + Math.floor(Math.random()*8);
-  const seq = []; let prev = null;
-  for(let i=0;i<N-1;i++){
-    let c; do{ c = pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && c===prev);
-    seq.push(c); prev=c;
-  }
-  if(pool.length>1 && seq[N-2]===winner) seq[N-2] = pool.find(x=>x!==winner);
-  seq.push(winner);
-
-  const stage=$('stage'), track=$('track');
+  const n = lanes.length, stage=$('stage'), reels=$('reels');
   stage.className='stage open spinning';
+  $('st-inner').classList.toggle('wide', n>1);
+  reels.className='reels n'+n;
   $('st-title').textContent='Rolling…';
   $('st-hint').style.visibility='visible';
   $('reveal').innerHTML='';
-  track.style.filter='none';
-  track.innerHTML = seq.map(i=>`<div class="rrow"><span class="re">${itemIcon(i)}</span><span class="rt">${esc(i.title)}</span></div>`).join('');
-  const rows = track.children;
 
-  const D = reduced ? 900 : 5600;
-  let t0 = performance.now(), lastK = -1;
+  const L = lanes.map(({pool,winner},ix)=>{
+    const N = 40 + Math.floor(Math.random()*8);
+    const seq = []; let prev = null;
+    for(let i=0;i<N-1;i++){
+      let c; do{ c = pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && c===prev);
+      seq.push(c); prev=c;
+    }
+    if(pool.length>1 && seq[N-2]===winner) seq[N-2] = pool.find(x=>x!==winner);
+    seq.push(winner);
+    for(let i=0,pv=winner;i<2;i++){ let c; do{ c = pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && c===pv); seq.push(c); pv=c; }   // rows below the winner, so it looks like a wheel
+    const D = reduced ? 900+ix*250 : (n>1 ? 4000+ix*900 : 5600);   // lanes stop one after another
+    return {pool,winner,seq,N,D,lastK:-1,done:false};
+  });
+  reels.innerHTML = L.map(l=>`<div class="reel"><div class="track">${l.seq.map(i=>
+    `<div class="rrow"><span class="re">${itemIcon(i)}</span><span class="rt">${esc(i.title)}</span></div>`).join('')}</div><div class="mark"></div></div>`).join('');
+  [...reels.children].forEach((el,ix)=>{ L[ix].el=el; L[ix].track=el.firstChild; L[ix].rows=el.firstChild.children; });
+
+  const t0 = performance.now();
   function frame(now){
     if(gen!==stageGen) return;
-    if(skipNow) t0 = now - D;
-    const x = Math.min(1,(now-t0)/D);
-    const p = (N-1) * (1-Math.pow(1-x,4));        // fast start, long suspenseful crawl at the end
-    track.style.transform = `translateY(${-(p-1)*ROW}px)`;
-    const k = Math.round(p);
-    if(k!==lastK){
-      if(lastK>=0 && rows[lastK]) rows[lastK].classList.remove('cur');
-      if(rows[k]) rows[k].classList.add('cur');
-      lastK = k;
-    }
-    const speed = 4*Math.pow(1-x,3)*(N-1)/D*1000;   // rows per second
-    track.style.filter = (!reduced && speed>14) ? `blur(${Math.min(3,(speed-14)/9).toFixed(1)}px)` : 'none';
-    if(x<1) requestAnimationFrame(frame); else land();
+    L.forEach(l=>{
+      if(l.done) return;
+      const x = Math.min(1, skipNow ? 1 : (now-t0)/l.D);
+      const p = (l.N-1) * (1-Math.pow(1-x,4));        // fast start, long suspenseful crawl at the end
+      l.track.style.transform = `translateY(${-(p-1)*ROW}px)`;
+      const k = Math.round(p);
+      if(k!==l.lastK){
+        if(l.lastK>=0 && l.rows[l.lastK]) l.rows[l.lastK].classList.remove('cur');
+        if(l.rows[k]) l.rows[k].classList.add('cur');
+        l.lastK = k;
+      }
+      const speed = 4*Math.pow(1-x,3)*(l.N-1)/l.D*1000;   // rows per second
+      l.track.style.filter = (!reduced && speed>14) ? `blur(${Math.min(3,(speed-14)/9).toFixed(1)}px)` : 'none';
+      if(x>=1){ l.done=true; l.track.style.filter='none'; l.rows[l.N-1].classList.add('win'); l.el.classList.add('done'); }
+    });
+    if(L.every(l=>l.done)) land(); else requestAnimationFrame(frame);
   }
   function land(){
-    track.style.filter='none';
-    rows[N-1].classList.add('win');
     stage.classList.remove('spinning'); stage.classList.add('landed');
     $('st-hint').style.visibility='hidden';
-    $('st-title').innerHTML=icon('sparkles')+'Tonight, it\'s…';
-    lastPick = winner; spinning = false; pickCounted = false; lastChance = chanceOf(winner,pool);
+    $('st-title').innerHTML=icon('sparkles')+(n>1?'Tonight, it\'s…':'Tonight, it\'s…');
+    lastPick = makeResults(L.map(l=>l.winner), L[0].pool, main); spinning = false;
     if(!reduced) confetti(gen);
-    setTimeout(()=>{ if(gen===stageGen) $('reveal').innerHTML = revealHTML(winner,pool); }, reduced?0:450);
+    setTimeout(()=>{ if(gen===stageGen) $('reveal').innerHTML = revealHTML(lastPick); }, reduced?0:450);
     setTimeout(()=>{ if(gen===stageGen) closeStage(); }, reduced?1500:2750);   // auto-close back to the Pick tab
   }
   requestAnimationFrame(frame);
 }
 
-function revealHTML(item,pool){
-  const c = chanceOf(item,pool);
-  if(item.virtual) return `<div class="rv-card">
-    <div class="rv-kind">${icon('plus')}Backlog</div>
-    <div class="rv-title">${esc(item.title)}</div>
-    <div class="rv-odds">${c!==null?`${pct(c)}% chance`:''}</div>
-    <div class="rv-bar"><i></i></div></div>`;
-  return `<div class="rv-card">
-    <div class="rv-kind">${kindIcon(item.kind)}${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)}</div>
-    <div class="rv-title">${esc(item.title)}</div>
-    <div class="rv-odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div>
-    <div class="rv-bar"><i></i></div></div>`;
+function revealHTML(R){
+  const card = g=>{
+    const item=g.item, c=g.chance, n=g.count, times=n>1?` · ${n}× in a row`:'';
+    if(item.virtual) return `<div class="rv-card s${n}" style="grid-column:span ${n}">
+      <div class="rv-kind">${icon('plus')}Backlog${times}</div>
+      <div class="rv-title">${esc(item.title)}</div>
+      <div class="rv-odds">${c!==null?`${pct(c)}% chance`:''}</div></div>`;
+    return `<div class="rv-card s${n}" style="grid-column:span ${n}">
+      <div class="rv-kind">${kindIcon(item.kind)}${KIND1[item.kind]} · ${statusLabel(item.kind,item.status)}${times}</div>
+      <div class="rv-title">${esc(item.title)}</div>
+      <div class="rv-odds lvt ${lvClass(item.weight)}">${levelName(item.weight)} odds${c!==null?` · ${pct(c)}% chance`:''}</div></div>`;
+  };
+  return `<div class="rvgrid" style="--cols:${R.lanes}">${R.groups.map(card).join('')}</div><div class="rv-bar"><i></i></div>`;
 }
 function closeStage(){
   stageGen++; spinning=false;
@@ -914,12 +952,12 @@ document.addEventListener('click',e=>{
     const it=db.items.find(i=>i.id===id); if(s==='now' && isLocked(it)) return; setStatus(it,s); render(); return; }
   if(b=t.closest('[data-plus1]')){            // count this pick once; the button then goes away
     const it=db.items.find(i=>i.id===b.dataset.plus1);
-    if(it && !pickCounted){ it.selected=selN(it)+1; it.modified=Date.now(); pickCounted=true; }
+    if(it && lastPick && !lastPick.counted.has(it.id)){ it.selected=selN(it)+1; it.modified=Date.now(); lastPick.counted.add(it.id); }
     render(); return; }
-  if(t.closest('[data-fromblog]')){           // "Add From Backlog" came up: draw from the backlog, same other filters
+  if(b=t.closest('[data-fromblog]')){          // "Add From Backlog" came up: draw that many from the backlog, same other filters
     if(spinning) return;
-    const bp=poolFor({...ui.pick,pools:['backlog']});
-    if(bp.length) openStage(bp, weightedPick(bp)); return; }
+    const bp=poolFor({...ui.pick,pools:['backlog']}), k=Math.max(1,+b.dataset.fromblog||1);
+    if(bp.length) openStage(Array.from({length:k},()=>({pool:bp,winner:weightedPick(bp)})), false); return; }
   if(t.closest('[data-reroll]')){ roll(); return; }
   if(t.id==='go'){ roll(); return; }
   if(b=t.closest('[data-edit]')){ openSheet(b.dataset.edit); return; }
