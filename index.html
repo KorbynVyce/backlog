@@ -159,6 +159,9 @@ nav button .ic{margin-right:.35em}
 .sheetbtns .del{background:#4a2030;color:#ff8aa5;flex:0 0 auto;padding:13px 18px}
 /* pick */
 .pickwrap{width:100%}
+.iwant{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.iwant>label{font-size:11px;font-weight:800;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+.iwant .seg{display:flex;flex-wrap:wrap;gap:6px;padding:0;background:none}
 .panel{background:var(--panel);border-radius:18px;padding:16px;margin-bottom:14px}
 .panel .field:last-child{margin-bottom:0}
 .go{width:100%;background:var(--accent);color:#fff;font-size:20px;font-weight:700;padding:15px;border-radius:14px;margin-bottom:14px;letter-spacing:.2px}
@@ -581,6 +584,17 @@ function card(i){
   </div>`;
 }
 
+// "I want to..." shortcuts: each only sets the Pick filters (nothing is rolled, nothing is saved to your data).
+const IWANT = [
+  ["Do anything",{kinds:[],pools:["now"],foci:[]}],
+  ["Play a game",{kinds:["game"],pools:["now"],foci:[]}],
+  ["Play an unfocused game",{kinds:["game"],pools:["now"],foci:["unfocused"]}],
+  ["Play a new game",{kinds:["game"],pools:["backlog"],foci:[]}],
+  ["Watch something",{kinds:["tv","movie"],pools:["now"],foci:[]}],
+  ["Watch something unfocused",{kinds:["tv","movie"],pools:["now"],foci:["unfocused"]}],
+  ["Watch a movie",{kinds:["movie"],pools:[],foci:[]}],
+  ["Watch something new",{kinds:["tv","movie"],pools:["backlog"],foci:[]}]
+];
 function renderPick(){
   curMaxSel = maxSel();
   const p = ui.pick;
@@ -595,7 +609,10 @@ function renderPick(){
     `<button class="${c||''} ${p[key].includes(v)?'on':''}" data-pm="${key}:${esc(String(v))}">${esc(l)}</button>`).join('')}</div>`;
   const scope = p.kinds.length ? db.items.filter(i=>p.kinds.includes(i.kind)) : db.items;
   const plats = [...new Set(scope.map(i=>i.platform).filter(Boolean))].sort();
+  const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+  const iwant = IWANT.map(([l,f],ix)=>`<button class="${["kinds","pools","foci"].every(k=>same(p[k],f[k]))&&!p.odds.length&&!p.plats.length?"on":""}" data-iwant="${ix}">${esc(l)}</button>`).join("");
   $('main').innerHTML = `<div class="pickwrap">
+    <div class="panel fpanel iwant"><label>I want to...</label><div class="seg">${iwant}</div></div>
     <div class="panel fpanel"><button class="freset" data-preset="1">Reset</button><div class="fcols">
       <div class="fcol"><label>Type</label>${multi('kinds',[['game','Games'],['tv','TV'],['movie','Movies']])}</div>
       <div class="fcol"><label>From</label>${multi('pools',[['now','Now Playing / Watching'],['backlog','Backlog']])}</div>
@@ -946,6 +963,7 @@ document.addEventListener('click',e=>{
     const v = k==='odds' ? +raw : raw, arr=ui.pick[k], ix=arr.indexOf(v);
     if(ix>=0) arr.splice(ix,1); else arr.push(v);
     lastPick=null; render(); return; }
+  if(b=t.closest("[data-iwant]")){ const f=IWANT[+b.dataset.iwant][1]; ui.pick={kinds:[...f.kinds],pools:[...f.pools],foci:[...f.foci],odds:[],plats:[]}; render(); return; }
   if(t.closest('[data-preset]')){ Object.assign(ui.pick,{kinds:[],pools:[],foci:[],odds:[],plats:[]}); lastPick=null; render(); return; }
   if(b=t.closest('[data-move]')){ e.stopPropagation(); const [id,s]=b.dataset.move.split(':');
     const it=db.items.find(i=>i.id===id); if(s==='now' && isLocked(it)) return; setStatus(it,s); render(); return; }
